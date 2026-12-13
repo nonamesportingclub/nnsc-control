@@ -280,76 +280,1206 @@ td .pill-button{margin:2px 4px 2px 0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}.bg .blob{translate:none}}
 [hidden]{display:none!important}
+
+/* ==========================================================================
+   Overhaul additions — same glass design language, new components only
+   ========================================================================== */
+.netbar{position:fixed;top:0;left:0;right:0;z-index:70;text-align:center;padding:9px 16px;font-size:13px;font-weight:600;color:#ffe9c2;background:linear-gradient(90deg,rgba(255,170,80,.38),rgba(255,120,140,.32));-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,214,140,.4)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Flow: one screen at a time inside dialogs and inbox messages */
+.flow-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.flow-bar[hidden]{display:none}
+.flow-notice:empty{display:none}.flow-notice{margin-bottom:12px}
+.flow-view:focus{outline:none}
+.flow-view .response{animation-duration:.35s}
+.flow-view[inert]{opacity:.45;filter:saturate(.5);transition:opacity .3s,filter .3s;pointer-events:none;user-select:none}
+.flow .busy{margin:0 0 14px;gap:12px;flex-wrap:wrap}.flow .busy button{margin-left:auto}
+button.is-busy{pointer-events:none;color:transparent!important}
+button.is-busy::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+button.primary.is-busy::before{border-color:rgba(4,23,15,.25);border-top-color:#04170f}
+
+/* Pins */
+.row-right{display:flex;align-items:center;gap:8px}
+.pin{width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--muted)}
+.pin.on{background:var(--grad);color:#04170f;border-color:transparent}
+.quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.quick-label{font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:16px 0 0}
+
+/* Command palette */
+.palette{max-width:660px;padding:18px;border-radius:28px}
+.palette-input{font-size:16px;padding:15px 18px;border-radius:16px}
+.palette-list{margin-top:12px;max-height:min(52vh,430px);overflow:auto;display:flex;flex-direction:column;gap:3px}
+.palette-item{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid transparent;background:transparent;box-shadow:none;padding:11px 14px;border-radius:14px;font-weight:600;font-size:14px}
+.palette-item small{color:var(--muted);font-weight:500;font-size:12px;text-align:right}
+.palette-item:hover:not(:disabled){transform:none;background:rgba(255,255,255,.06);box-shadow:none}
+.palette-item[aria-selected=true]{background:linear-gradient(90deg,rgba(122,240,200,.24),rgba(111,227,255,.07));border-color:rgba(155,245,192,.3)}
+.palette-group{font:700 10px "JetBrains Mono",monospace;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;padding:12px 8px 5px}
+.palette-foot{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.kbd{font:600 10.5px "JetBrains Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--muted);background:rgba(255,255,255,.05)}
+.shortcut-hint{margin-top:16px;font-size:11px;color:#6f8396;line-height:2.1}
+
+/* Tables */
+th.sortable{cursor:pointer;user-select:none;transition:color .3s}
+th.sortable:hover{color:var(--mint)}
+th.sortable::after{content:"";display:inline-block;margin-left:7px;border:4px solid transparent;opacity:0}
+th.sortable[aria-sort=ascending]::after{border-bottom-color:currentColor;border-top-width:0;opacity:1}
+th.sortable[aria-sort=descending]::after{border-top-color:currentColor;border-bottom-width:0;opacity:1}
+.list-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}
+
+/* Form validation */
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:rgba(255,154,168,.85);box-shadow:inset 0 2px 10px rgba(0,0,0,.2),0 0 0 4px rgba(255,120,140,.14)}
+.field-error{display:block;color:#ffb4bf;font-size:12px;margin-top:6px}
+.dialog-hint{font-size:12px;color:var(--muted);margin:14px 0 0}
+
+/* Audit */
+.audit-item>summary{cursor:pointer;font-weight:600;font-size:13.5px}
+.audit-item pre{margin:12px 0 0}
+.toolbar .grow{flex:1;min-width:200px}
+.toolbar select{max-width:240px}
+.metric.link{cursor:pointer}
+@media(max-width:760px){.palette{padding:14px}.palette-item small{display:none}.list-foot{flex-direction:column;align-items:flex-start}}
 </style></head><body>
 <div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><div class="grid"></div><canvas id="motes"></canvas><div class="cursor-glow"></div><div class="grain"></div><div class="vignette"></div></div>
-<div id="login" class="login"><section class="login-art"><div class="crest">NNSC</div><div class="eyebrow">Your team. One workspace.</div><h1>Less command hunting.<br>More football.</h1><p>Host the match. Shape the lineup. Celebrate the player.<br>All your academy tools, in one staff workspace.</p><div class="coverage">PRIVATE ACCESS · VERIFIED ROLES · AUDITED ACTIONS</div><div class="orb" aria-hidden="true"></div></section><section class="login-form"><div class="card"><h2>Welcome to staff control</h2><p>This workspace is exclusively for approved academy Hosts, Staff, and the top-level role.</p><button class="primary" id="oauth">Continue with Discord</button><div class="notice info">Use your Discord account. Your role and completed training determine what you can access. No command or shared password needed. This browser remembers your sign-in for up to 30 days. Sign out on a shared computer.</div><div id="loginStatus" role="status"></div><details><summary>Connection settings</summary><label for="apiInput">Your academy backend</label><input id="apiInput" type="url" autocomplete="off"><button id="apiSave" class="small">Use this connection</button><small>Use the backend address supplied by your academy owner.</small></details><div class="footer">Access is checked again for every action. Training and Discord role requirements remain enforced.</div></div></section></div>
-<div id="app" class="shell" hidden><aside class="sidebar" id="sidebar"><div class="brand"><div class="crest">NNSC</div><div><strong>ACADEMY</strong><small>STAFF CONTROL</small></div></div><div id="nav"></div><div class="sidebar-foot"><span class="dot"></span><span id="serverName">Academy connected</span><br><br>Every action has an owner.<br>Every change has a record.<div style="margin-top:18px"><button id="logout" class="small">Sign out</button></div></div></aside><main class="main"><header class="topbar"><button id="mobileMenu" class="mobile-menu small" aria-label="Open navigation">☰</button><div class="search"><input id="globalSearch" placeholder="What do you want to do?" aria-label="Search tools"></div><div class="identity"><img id="avatar" alt=""><strong id="actorName"></strong><span id="actorRole" class="badge"></span><button id="refresh" class="small" title="Refresh data">↻</button></div></header><div id="content"></div><footer class="footer"><span id="coverage"></span> · Live bot permissions · Changes recorded in the academy audit log</footer></main></div><div id="overlay" hidden></div><div id="toast" class="toast" role="status" hidden></div>
+<div id="netbar" class="netbar" role="alert" hidden>You are offline. Actions can’t be sent until your connection returns.</div>
+<div id="login" class="login"><section class="login-art"><div class="crest">NNSC</div><div class="eyebrow">Your team. One workspace.</div><h1>Less command hunting.<br>More football.</h1><p>Host the match. Shape the lineup. Celebrate the player.<br>All your academy tools, in one staff workspace.</p><div class="coverage">PRIVATE ACCESS · VERIFIED ROLES · AUDITED ACTIONS</div><div class="orb" aria-hidden="true"></div></section><section class="login-form"><div class="card"><h2>Welcome to staff control</h2><p>This workspace is exclusively for approved academy Hosts, Staff, and the top-level role.</p><button class="primary" id="oauth">Continue with Discord</button><div class="notice info">Use your Discord account. Your role and completed training determine what you can access. No command or shared password needed. This browser remembers your sign-in for up to 30 days. Sign out on a shared computer.</div><div id="loginStatus" role="status" aria-live="polite"></div><details><summary>Connection settings</summary><label for="apiInput">Your academy backend</label><input id="apiInput" type="url" autocomplete="off"><button id="apiSave" class="small">Use this connection</button><small>Use the backend address supplied by your academy owner.</small></details><div class="footer">Access is checked again for every action. Training and Discord role requirements remain enforced.</div></div></section></div>
+<div id="app" class="shell" hidden><aside class="sidebar" id="sidebar"><div class="brand"><div class="crest">NNSC</div><div><strong>ACADEMY</strong><small>STAFF CONTROL</small></div></div><nav id="nav" aria-label="Main navigation"></nav><div class="sidebar-foot"><span class="dot"></span><span id="serverName">Academy connected</span><br><br>Every action has an owner.<br>Every change has a record.<div class="shortcut-hint"><span class="kbd">/</span> or <span class="kbd">Ctrl</span> <span class="kbd">K</span> search everything<br><span class="kbd">?</span> keyboard help</div><div style="margin-top:18px"><button id="logout" class="small">Sign out</button></div></div></aside><main class="main"><header class="topbar"><button id="mobileMenu" class="mobile-menu small" aria-label="Open navigation">☰</button><div class="search"><input id="globalSearch" placeholder="Search tools, players, pages…" aria-label="Search tools, players and pages" autocomplete="off"></div><div class="identity"><img id="avatar" alt=""><strong id="actorName"></strong><span id="actorRole" class="badge"></span><button id="refresh" class="small" title="Refresh data" aria-label="Refresh data">↻</button></div></header><div id="content" aria-live="off"></div><footer class="footer"><span id="coverage"></span> · Live bot permissions · Changes recorded in the academy audit log</footer></main></div><div id="overlay" hidden></div><div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <script>
 'use strict';
+/* ==========================================================================
+   NNSC staff control — application logic
+   Backend contract is unchanged: every endpoint, method and payload shape below
+   is exactly what the original page sent (see request() callers).
+   ========================================================================== */
 const DEFAULT_API='https://nnsc-academy-bot.tail1b55aa.ts.net';
-let apiBase=DEFAULT_API,token=localStorage.getItem('nnsc_staff_session')||sessionStorage.getItem('nnsc_staff_session')||'',state=null,current='My friendly',running=false,pollTimer=null;
-const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const REQUEST_TIMEOUT=45000;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const uid=()=>{try{return crypto.randomUUID()}catch{return 'r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}};
+
+/* Storage that never throws (private mode, blocked storage) */
+const store={
+  get(k){try{return localStorage.getItem(k)}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch{}},
+  del(k){try{localStorage.removeItem(k)}catch{}},
+  sget(k){try{return sessionStorage.getItem(k)}catch{return null}},
+  sdel(k){try{sessionStorage.removeItem(k)}catch{}},
+  json(k,fallback){try{const v=JSON.parse(localStorage.getItem(k));return v??fallback}catch{return fallback}},
+  setJson(k,v){this.set(k,JSON.stringify(v))}
+};
+
+let apiBase=DEFAULT_API;
+let token=store.get('nnsc_staff_session')||store.sget('nnsc_staff_session')||'';
+let state=null,current='My friendly',running=false,signingOut=false,lastStateAt=0;
+
 function safeUrl(value){try{const u=new URL(value,location.href);return ['https:','http:'].includes(u.protocol)?u.href:null}catch{return null}}
 function apiUrl(value){const u=new URL(value);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))throw Error('Use HTTPS, or localhost for private testing.');if(u.username||u.password||u.search||u.hash)throw Error('Use a plain backend address.');return u.origin}
+
 const queryApi=new URLSearchParams(location.search).get('api');
 if(location.hostname==='127.0.0.1'||location.hostname==='localhost')apiBase=location.origin;
-else if(localStorage.getItem('nnsc_staff_api')||sessionStorage.getItem('nnsc_staff_api'))apiBase=localStorage.getItem('nnsc_staff_api')||sessionStorage.getItem('nnsc_staff_api');
+else if(store.get('nnsc_staff_api')||store.sget('nnsc_staff_api'))apiBase=store.get('nnsc_staff_api')||store.sget('nnsc_staff_api');
 if(queryApi){try{const validated=apiUrl(queryApi);if(validated===DEFAULT_API||validated===apiBase||['localhost','127.0.0.1'].includes(new URL(validated).hostname))apiBase=validated;else $('loginStatus').textContent='This link uses a different backend. Confirm its address in connection settings before signing in.'}catch(e){$('loginStatus').textContent=e.message}}
 $('apiInput').value=apiBase;
-async function request(path,body,auth=true){const headers={};if(auth)headers.Authorization='Bearer '+token;if(body!==undefined)headers['Content-Type']='application/json';let response;try{response=await fetch(apiBase+'/staff/'+path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),referrerPolicy:'no-referrer',cache:'no-store'})}catch{throw Error('Cannot reach the academy backend. Check that the main bot and its HTTPS connection are running. Your action has not been automatically repeated.')}const type=response.headers.get('content-type')||'';const data=type.includes('json')?await response.json():{error:await response.text()};if(!response.ok){if([401,403].includes(response.status)&&auth)signOut(false);throw Error(data.error||data.message||'Request could not be completed.')}return data}
-function toast(text){$('toast').textContent=text;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,4500)}
-function errorBox(parent,error){const box=el('div','error',error.message||String(error));parent.append(box);return box}
+
+/* ---------- Network ---------- */
+async function request(path,body,auth=true){
+  const headers={};
+  if(auth)headers.Authorization='Bearer '+token;
+  if(body!==undefined)headers['Content-Type']='application/json';
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),REQUEST_TIMEOUT);
+  let response;
+  try{
+    response=await fetch(apiBase+'/staff/'+path,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
+  }catch(e){
+    clearTimeout(timer);
+    const error=Error(e&&e.name==='AbortError'
+      ?'The academy backend took too long to answer. If you were running an action, check the bot before repeating it.'
+      :'Cannot reach the academy backend. Check that the main bot and its HTTPS connection are running. Your action has not been automatically repeated.');
+    error.network=true;throw error;
+  }
+  clearTimeout(timer);
+  const type=response.headers.get('content-type')||'';
+  let data;
+  try{data=type.includes('json')?await response.json():{error:await response.text()}}catch{data={}}
+  if(!response.ok){
+    /* A 401 always means the session is gone. A 403 only ends the session when the
+       workspace itself can't load; a 403 on one action just means "not allowed". */
+    if(auth&&(response.status===401||(response.status===403&&path==='api/state')))signOut(false,'Your session ended. Please sign in again.');
+    let message=data.error||data.message;
+    if(typeof message==='string'&&(message.length>300||/^\s*</.test(message)))message='The academy backend returned an error (HTTP '+response.status+').';
+    const error=Error(message||'Request could not be completed.');error.status=response.status;throw error;
+  }
+  return data;
+}
+
+/* ---------- Small UI helpers ---------- */
+let toastTimer;
+function toast(text){const t=$('toast');t.textContent=text;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.hidden=true},4500)}
+function errorBox(parent,error,retry){const box=el('div','error',error.message||String(error));if(retry){box.append(el('br'),button('Try again',retry,'small'))}parent.append(box);return box}
 function button(label,fn,cls=''){const b=el('button',cls,label);b.type='button';b.onclick=fn;return b}
 function link(label,url,cls=''){const a=el('a',cls,label);const safe=safeUrl(url);if(safe){a.href=safe;a.target='_blank';a.rel='noopener noreferrer'}return a}
-function markdown(text){const node=el('div','response-content');const value=String(text||'').replace(/<@!?(\d+)>/g,(_,id)=>{const p=state?.players.find(p=>p.id===id);return p?'@'+p.roblox_username:'@'+id});let fenced=false,code=[];for(const line of value.split('\n')){if(line.trim().startsWith('```')){if(fenced){const text=code.join('\n');const pre=el('pre','response-content',text);node.append(pre,button('Copy command line',()=>navigator.clipboard.writeText(text).then(()=>toast('Copied')),'small'));code=[];}fenced=!fenced;continue}if(fenced){code.push(line);continue}const p=el('div');const pattern=/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;let start=0;for(const match of line.matchAll(pattern)){p.append(document.createTextNode(line.slice(start,match.index)));const str=match[0];if(str.startsWith('**'))p.append(el('strong','',str.slice(2,-2)));else if(str.startsWith('`'))p.append(el('code','',str.slice(1,-1)));else{const split=str.indexOf('](');p.append(link(str.slice(1,split),str.slice(split+2,-1)))}start=match.index+str.length}p.append(document.createTextNode(line.slice(start)));if(!line)p.append(el('br'));node.append(p)}return node}
-function remember(){localStorage.setItem('nnsc_staff_session',token);localStorage.setItem('nnsc_staff_api',apiBase);sessionStorage.removeItem('nnsc_staff_session');sessionStorage.removeItem('nnsc_staff_api')}
-function forget(){localStorage.removeItem('nnsc_staff_session');sessionStorage.removeItem('nnsc_staff_session')}
-async function loginConfig(){const config=await request('config',undefined,false);$('oauth').disabled=!config.oauth;if(!config.oauth)$('loginStatus').textContent='Website sign-in needs to be configured by the academy owner.'}
-async function signIn(){try{const hash=new URLSearchParams(location.hash.slice(1));const login=hash.get('login');if(login){history.replaceState(null,'',location.pathname+'?'+new URLSearchParams({api:apiBase}));const result=await request('api/login',{token:login},false);token=result.session;remember()}if(token){await load();remember();$('login').hidden=true;$('app').hidden=false}else await loginConfig()}catch(e){$('loginStatus').replaceChildren();errorBox($('loginStatus'),e);try{await loginConfig()}catch{};if(token){const retry=button('Try reconnecting',()=>{location.reload()},'small');$('loginStatus').append(retry)}}}
-async function load(){const next=await request('api/state');state=next;$('actorName').textContent=state.actor.name;$('actorRole').textContent=state.actor.tier|| (state.actor.admin?'Admin':'Host');const avatar=safeUrl(state.actor.avatar);$('avatar').hidden=!avatar;$('avatar').src=avatar||'';$('avatar').onerror=()=>{$('avatar').hidden=true;};$('serverName').textContent=state.server;$('coverage').textContent=state.commands.length+' bot tools connected + interactive workflows';renderNav();render()}
-async function signOut(remote=true){if(remote&&token)try{await request('api/logout',{})}catch{}token='';state=null;forget();$('app').hidden=true;$('login').hidden=false;closeDialog()}
-$('logout').onclick=()=>signOut();$('refresh').onclick=async()=>{try{await load();toast('Workspace refreshed')}catch(e){toast(e.message)}};$('oauth').onclick=()=>location.href=apiBase+'/staff/oauth/start';$('apiSave').onclick=()=>{try{apiBase=apiUrl($('apiInput').value.trim());localStorage.setItem('nnsc_staff_api',apiBase);token='';forget();toast('Connection saved. Continue with Discord again.')}catch(e){toast(e.message)}};$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');$('globalSearch').oninput=()=>{$('content').replaceChildren();renderSearch($('globalSearch').value)};
-const categories=['Friendlies','Lineups','Attendance','Results & awards','Players & scouting','Hosting & training','Game ratings & stats','Onboarding & access','Autofind','Clips','Other tools'];
-function navigate(page){current=page;$('globalSearch').value='';$('sidebar').classList.remove('open');renderNav();render();window.scrollTo(0,0)}
-function renderNav(){const nav=$('nav');nav.replaceChildren();const pages=['My friendly','Player directory','Match archive','My bot inbox'];if(state.actor.tier!=='Host')pages.push('Team management');if(state.actor.admin)pages.push('Audit log');for(const page of pages){const label={'Player directory':'Players','Match archive':'Past friendlies','My bot inbox':'My messages'}[page]||page;nav.append(button(label,()=>navigate(page),'nav'+(current===page?' active':'')))}const group=el('details','nav-group');group.open=categories.includes(current)||current==='All tools';group.append(el('summary','','Advanced tools'));group.append(button('Every function',()=>navigate('All tools'),'nav'+(current==='All tools'?' active':'')));for(const page of categories){if(!state.commands.some(c=>c.category===page&&c.allowed))continue;group.append(button(page,()=>navigate(page),'nav'+(current===page?' active':'')))}nav.append(group,button('How to use this website',()=>navigate('How to use this panel'),'nav'));}
+function copyText(text){
+  const done=()=>toast('Copied');
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text).then(done,()=>toast('Copy failed. Select the text and copy it manually.'));
+  const area=el('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();try{document.execCommand('copy');done()}catch{toast('Copy failed. Select the text and copy it manually.')}area.remove();
+}
+function downloadText(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function csvCell(value){let s=String(value??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function debounce(fn,ms){let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}}
 
-function hero(title,description,action){const box=el('section','hero');const left=el('div');left.append(el('div','eyebrow','NNSC / '+current.toUpperCase()),el('h1','',title),el('p','',description));box.append(left);if(action)box.append(action);$('content').append(box)}
+function markdown(text){
+  const node=el('div','response-content');
+  const value=String(text||'').replace(/<@!?(\d+)>/g,(_,id)=>{const p=state?.players.find(p=>p.id===id);return p?'@'+p.roblox_username:'@'+id});
+  let fenced=false,code=[];
+  const flush=()=>{const body=code.join('\n');node.append(el('pre','response-content',body),button('Copy command line',()=>copyText(body),'small'));code=[]};
+  for(const line of value.split('\n')){
+    if(line.trim().startsWith('```')){if(fenced)flush();fenced=!fenced;continue}
+    if(fenced){code.push(line);continue}
+    const p=el('div');
+    const pattern=/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+    let start=0;
+    for(const match of line.matchAll(pattern)){
+      p.append(document.createTextNode(line.slice(start,match.index)));
+      const str=match[0];
+      if(str.startsWith('**'))p.append(el('strong','',str.slice(2,-2)));
+      else if(str.startsWith('`'))p.append(el('code','',str.slice(1,-1)));
+      else{const split=str.indexOf('](');p.append(link(str.slice(1,split),str.slice(split+2,-1)))}
+      start=match.index+str.length;
+    }
+    p.append(document.createTextNode(line.slice(start)));
+    if(!line)p.append(el('br'));
+    node.append(p);
+  }
+  if(fenced&&code.length)flush(); /* an unclosed fence no longer swallows the text */
+  return node;
+}
+
+/* ---------- Session ---------- */
+function remember(){store.set('nnsc_staff_session',token);store.set('nnsc_staff_api',apiBase);store.sdel('nnsc_staff_session');store.sdel('nnsc_staff_api')}
+function forget(){store.del('nnsc_staff_session');store.sdel('nnsc_staff_session')}
+async function loginConfig(){const config=await request('config',undefined,false);$('oauth').disabled=!config.oauth;if(!config.oauth)$('loginStatus').textContent='Website sign-in needs to be configured by the academy owner.'}
+async function signIn(){
+  try{
+    const hash=new URLSearchParams(location.hash.slice(1));
+    const login=hash.get('login');
+    if(login){history.replaceState(null,'',location.pathname+'?'+new URLSearchParams({api:apiBase}));const result=await request('api/login',{token:login},false);token=result.session;remember()}
+    if(token){await load({route:true});remember();$('login').hidden=true;$('app').hidden=false;startTimers()}
+    else await loginConfig();
+  }catch(e){
+    $('loginStatus').replaceChildren();
+    errorBox($('loginStatus'),e,()=>location.reload());
+    try{await loginConfig()}catch{}
+  }
+}
+async function signOut(remote=true,message=''){
+  if(signingOut)return;
+  signingOut=true;
+  try{
+    if(remote&&token)try{await request('api/logout',{})}catch{}
+    token='';state=null;forget();stopTimers();running=false;closeDialog(true);
+    playerView.limit=50;
+    $('app').hidden=true;$('login').hidden=false;$('content').replaceChildren();
+    const status=$('loginStatus');status.replaceChildren();
+    if(message)status.append(el('div','notice',message));
+    try{await loginConfig()}catch{}
+  }finally{signingOut=false}
+}
+async function load({route=false}={}){
+  const next=await request('api/state');
+  state=next;lastStateAt=Date.now();
+  $('actorName').textContent=state.actor.name;
+  $('actorRole').textContent=state.actor.tier||(state.actor.admin?'Admin':'Host');
+  const avatar=safeUrl(state.actor.avatar);
+  $('avatar').hidden=!avatar;$('avatar').src=avatar||'';$('avatar').onerror=()=>{$('avatar').hidden=true};
+  $('serverName').textContent=state.server;
+  $('coverage').textContent=state.commands.length+' bot tools connected + interactive workflows';
+  if(route)applyRoute();else{renderNav();render()}
+}
+/* Quietly re-read workspace data (roles, players, matches) without redrawing the page */
+async function softRefresh(){
+  if(!token||!state)return;
+  try{
+    const next=await request('api/state');
+    const roleChanged=next.actor.tier!==state.actor.tier||next.actor.admin!==state.actor.admin;
+    state=next;lastStateAt=Date.now();
+    $('coverage').textContent=state.commands.length+' bot tools connected + interactive workflows';
+    $('actorRole').textContent=state.actor.tier||(state.actor.admin?'Admin':'Host');
+    if(roleChanged){renderNav();if(!pageAllowed(current))navigate('My friendly')}
+    updateMetrics();
+  }catch{}
+}
+
+/* ---------- Timers (started once per sign-in, always stopped on sign-out) ---------- */
+let liveTimer=0,stateTimer=0;
+function startTimers(){
+  stopTimers();
+  liveTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshLive()},5000);
+  stateTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!running&&$('overlay').hidden)softRefresh()},60000);
+}
+function stopTimers(){clearInterval(liveTimer);clearInterval(stateTimer);liveTimer=stateTimer=0}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!token||!state)return;
+  refreshLive();
+  if(Date.now()-lastStateAt>45000&&!running)softRefresh();
+});
+function setOnline(){$('netbar').hidden=navigator.onLine!==false}
+addEventListener('online',()=>{setOnline();toast('Back online');if(token&&state){softRefresh();refreshLive()}});
+addEventListener('offline',setOnline);setOnline();
+
+/* ---------- Routing (browser back/forward, refresh and shareable links all work) ---------- */
+const categories=['Friendlies','Lineups','Attendance','Results & awards','Players & scouting','Hosting & training','Game ratings & stats','Onboarding & access','Autofind','Clips','Other tools'];
+const FIXED_ROUTES={'My friendly':'home','Player directory':'players','Match archive':'archive','My bot inbox':'inbox','Team management':'team','Audit log':'audit','How to use this panel':'help','All tools':'tools'};
+const PAGE_LABELS={'Player directory':'Players','Match archive':'Past friendlies','My bot inbox':'My messages'};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const pageLabel=page=>PAGE_LABELS[page]||page;
+function pageToHash(page){return '#/'+(FIXED_ROUTES[page]||'tools/'+slug(page))}
+function hashToPage(hash){
+  const route=hash.replace(/^#\/?/,'').split('?')[0].replace(/\/$/,'');
+  for(const [page,key] of Object.entries(FIXED_ROUTES))if(key===route)return page;
+  if(route.startsWith('tools/')){const wanted=route.slice(6);return categories.find(c=>slug(c)===wanted)||null}
+  return null;
+}
+function pageAllowed(page){
+  if(!state)return false;
+  if(page==='Team management')return state.actor.tier!=='Host';
+  if(page==='Audit log')return !!state.actor.admin;
+  if(categories.includes(page))return state.commands.some(c=>c.category===page&&c.allowed);
+  return true;
+}
+function applyRoute(){
+  if(!state)return;
+  const hash=location.hash;
+  if(hash.startsWith('#login='))return;
+  let page=hashToPage(hash);
+  if(!page||!pageAllowed(page)){page='My friendly';history.replaceState(null,'',location.pathname+location.search+pageToHash(page))}
+  showPage(page);
+}
+function showPage(page){
+  current=page;
+  document.title='NNSC · '+pageLabel(page)+' · Staff Control';
+  $('sidebar').classList.remove('open');
+  renderNav();render();window.scrollTo(0,0);
+}
+function navigate(page){
+  if(!$('overlay').hidden){if(running)return toast('This action is still running. Wait for its result.');closeDialog()}
+  const hash=pageToHash(page);
+  if(location.hash===hash)showPage(page);else location.hash=hash;
+}
+addEventListener('hashchange',()=>{if(state&&token)applyRoute()});
+
+/* ==========================================================================
+   Dialogs
+   ========================================================================== */
+let dialogOpener=null;
+function focusables(root){return [...root.querySelectorAll('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])')].filter(n=>!n.closest('[inert]')&&n.offsetParent!==null)}
+function mountOverlay(dialog,{dismissable=true}={}){
+  if(!$('overlay').hidden&&running)return null;
+  dialogOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  const backdrop=el('div','modal-backdrop');
+  backdrop.append(dialog);
+  $('overlay').replaceChildren(backdrop);$('overlay').hidden=false;document.body.style.overflow='hidden';
+  backdrop.onclick=e=>{if(dismissable&&e.target===backdrop&&!running)closeDialog()};
+  backdrop.addEventListener('keydown',e=>{
+    if(e.key!=='Tab')return;
+    const items=focusables(dialog);if(!items.length)return;
+    const first=items[0],last=items[items.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  });
+  return backdrop;
+}
+function showDialog(title,description=''){
+  const dialog=el('section','dialog');
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);
+  const head=el('div','dialog-head'),left=el('div');
+  left.append(el('h2','',title),el('p','',description));
+  const close=button('✕',()=>closeDialog(),'small');close.setAttribute('aria-label','Close');
+  head.append(left,close);dialog.append(head);
+  mountOverlay(dialog);
+  return dialog;
+}
+function closeDialog(force=false){
+  if(running&&!force)return toast('This action is still running. Wait for its result, or use “Stop waiting”.');
+  if($('overlay').hidden)return;
+  $('overlay').hidden=true;$('overlay').replaceChildren();document.body.style.overflow='';
+  const back=dialogOpener;dialogOpener=null;
+  if(back&&document.contains(back))try{back.focus({preventScroll:true})}catch{}
+}
+
+/* ==========================================================================
+   Flow engine
+   One "flow" owns one slot on the page (a dialog body or an inbox message).
+   Every bot reply REPLACES what is in that slot — the old screen's buttons are
+   gone, so Next can never open a second copy. "Back" re-opens the previous screen.
+   ========================================================================== */
+function busyBox(job,label='Working with the academy bot…'){
+  const box=el('div','busy');
+  box.append(el('span','spinner'),document.createTextNode(label));
+  const stop=button('Stop waiting',()=>{job.cancelled=true;stop.disabled=true;stop.textContent='Stopping…'},'small');
+  stop.hidden=true;box.append(stop);
+  const timer=setTimeout(()=>{stop.hidden=false},10000);
+  box.dispose=()=>{clearTimeout(timer);box.remove()};
+  return box;
+}
+
+/* Sends one action and waits for the bot's reply. Same endpoints and payloads as before. */
+async function executeAction(path,body,job){
+  const started=await request(path,{...body,request_id:uid()});
+  let finished,failures=0;
+  for(let n=0;n<240;n++){
+    await sleep(n<4?350:1250);
+    if(job.cancelled)throw Error('Stopped waiting. The bot may still finish this action — check the result in Discord or Delivery status before repeating it.');
+    try{finished=await request('api/job/'+encodeURIComponent(started.job))}
+    catch(e){
+      if(!e.network||++failures>=5)throw e; /* a short connection blip shouldn't abandon a running job */
+      continue;
+    }
+    failures=0;
+    if(finished.done)break;
+  }
+  if(!finished?.done)throw Error('The action is still running. Check the bot before repeating it.');
+  if(finished.result?.error)throw Error(finished.result.error);
+  return finished.result||{};
+}
+
+function createFlow(host,first,opts={}){
+  const flow={stack:[],opts,root:el('div','flow'),bar:el('div','flow-bar'),notice:el('div','flow-notice'),view:el('div','flow-view')};
+  flow.view.tabIndex=-1;
+  flow.root.append(flow.bar,flow.notice,flow.view);
+  host.append(flow.root);
+  flow.show=(focus=false)=>{
+    const top=flow.stack[flow.stack.length-1];
+    flow.notice.replaceChildren();flow.view.replaceChildren();flow.bar.replaceChildren();
+    if(top.kind==='node')flow.view.append(top.node);else renderResult(top.result,flow.view,flow);
+    if(flow.stack.length>1){
+      const previous=flow.stack[flow.stack.length-2];
+      flow.bar.append(button('← '+(previous.kind==='node'?(opts.backLabel||'Back to form'):'Back'),()=>flow.back(),'small'),el('span','counts','Step '+flow.stack.length));
+    }
+    flow.bar.hidden=flow.stack.length<2;
+    if(focus){try{flow.view.focus({preventScroll:true})}catch{}flow.root.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  };
+  flow.push=(entry,replace=false)=>{
+    if(entry.kind==='result')entry.key=JSON.stringify(entry.result);
+    const top=flow.stack[flow.stack.length-1];
+    if(replace||(top&&top.kind==='result'&&top.key===entry.key))flow.stack[Math.max(0,flow.stack.length-1)]=entry; /* identical reply → don't stack a copy */
+    else flow.stack.push(entry);
+    if(flow.stack.length>25)flow.stack.splice(1,1);
+    flow.show(true);
+  };
+  flow.back=()=>{if(running)return toast('Wait for the current action to finish.');if(flow.stack.length>1){flow.stack.pop();flow.show(true)}};
+  flow.act=async(path,body,trigger,{replaceFirst=false}={})=>{
+    if(running)return toast('Wait for the current action to finish.');
+    running=true;
+    const job={cancelled:false};
+    flow.notice.replaceChildren();
+    const status=busyBox(job);flow.root.insertBefore(status,flow.view);
+    flow.view.inert=true;
+    if(trigger)trigger.classList.add('is-busy');
+    let result,failure=null;
+    try{result=await executeAction(path,body,job)}catch(e){failure=e}
+    running=false;status.dispose();flow.view.inert=false;
+    if(trigger)trigger.classList.remove('is-busy');
+    if(failure){errorBox(flow.notice,failure);return}
+    flow.push({kind:'result',result},replaceFirst&&flow.stack.length===1);
+    afterAction();
+  };
+  flow.stack.push(first);
+  flow.show();
+  return flow;
+}
+async function afterAction(){
+  await softRefresh();
+  if(current==='My friendly')refreshLive(true);
+}
+
+/* ==========================================================================
+   Rendering bot replies (messages, embeds, components, modals)
+   ========================================================================== */
+function renderResult(result,parent,flow){
+  for(const message of result.messages||[])renderMessage(message,parent,flow);
+  if(result.modal)renderModal(result.modal,parent,flow);
+  if(!(result.messages||[]).length&&!result.modal)parent.append(el('div','notice info','The bot handled this action. If it sends a private follow-up, open My messages.'));
+}
+function renderMessage(message,parent,flow){
+  const box=el('div','response');
+  if(message.content)box.append(markdown(message.content));
+  for(const embed of message.embeds||[]){
+    const card=el('div','embed');
+    if(embed.title)card.append(el('h3','',embed.title));
+    if(embed.description)card.append(markdown(embed.description));
+    const grid=el('div','embed-fields');
+    for(const field of embed.fields||[]){const f=el('div',field.inline?'':'wide');f.append(el('strong','',field.name),markdown(field.value));grid.append(f)}
+    card.append(grid);
+    if(embed.image?.url){const src=safeUrl(embed.image.url);if(src){const image=el('img');image.src=src;image.alt=embed.title||'Bot image';image.loading='lazy';card.append(image)}}
+    if(embed.footer?.text)card.append(el('small','',embed.footer.text));
+    box.append(card);
+  }
+  for(const f of message.files||[]){
+    box.append(button('Download '+f.name,()=>{const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes]));const a=el('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)},'small'));
+  }
+  for(const a of message.attachments||[]){
+    const src=safeUrl(a.url);
+    if(src&&/\.(png|jpe?g|webp)$/i.test(a.name)){const img=el('img');img.src=src;img.alt=a.name;img.loading='lazy';box.append(img)}
+    box.append(link('Open '+a.name,a.url));
+  }
+  if(message.discord_url)box.append(link('Open original in Discord',message.discord_url));
+  const components=el('div','components');
+  for(const c of message.components||[]){
+    if(c.type===2){
+      if(c.url){components.append(link(c.label||'Open link',c.url));continue}
+      const b=button((c.emoji?.name?c.emoji.name+' ':'')+(c.label||'Continue'),()=>flow.act('api/component',{control:message.control,index:c.index,channel:contextChannel()},b),'small'+(c.style===3?' primary':c.style===4?' danger':''));
+      b.disabled=!!c.disabled;components.append(b);
+    }else if([3,5,6,7,8].includes(c.type)){
+      const row=el('div','component-row'),select=el('select');
+      select.setAttribute('aria-label',c.placeholder||'Choose an option');
+      select.multiple=(c.max_values||1)>1;
+      if(!select.multiple)select.append(new Option(c.placeholder||'Choose…',''));
+      let options=c.options||[];
+      if(c.type===5||c.type===7)options=state.players.map(p=>({label:p.roblox_username+' · '+p.discord_name,value:p.id}));
+      if(c.type===8)options=state.channels.map(ch=>({label:'#'+ch.name,value:ch.id}));
+      for(const o of options){const option=new Option(o.label,o.value);option.selected=!!o.default;select.append(option)}
+      select.disabled=!!c.disabled;
+      const b=button('Apply',()=>{
+        const values=[...select.selectedOptions].map(o=>o.value).filter(Boolean);
+        if(!select.multiple&&!values.length)return toast('Choose an option first.');
+        return flow.act('api/component',{control:message.control,index:c.index,values,channel:contextChannel()},b);
+      },'small');
+      b.disabled=!!c.disabled;row.append(select,b);components.append(row);
+    }
+  }
+  if(components.children.length)box.append(components);
+  parent.append(box);
+}
+function renderModal(modal,parent,flow){
+  const box=el('section','response'),form=el('form'),grid=el('div','field-grid');
+  form.noValidate=true;
+  box.append(el('h3','',modal.title));
+  const fields={},wraps={};
+  for(const f of modal.fields){
+    const wrap=el('div','field'+(f.paragraph?' wide':'')),input=el(f.paragraph?'textarea':'input'),label=el('label','',f.label);
+    input.id='modal-'+f.id;label.htmlFor=input.id;input.value=f.default;input.placeholder=f.placeholder;
+    if(f.min!==null&&f.min!==undefined)input.minLength=f.min;
+    if(f.max!==null&&f.max!==undefined)input.maxLength=f.max;
+    if(f.required){label.append(el('span','required','REQUIRED'));input.setAttribute('aria-required','true')}
+    fields[f.id]=input;wraps[f.id]=wrap;wrap.append(label,input);grid.append(wrap);
+  }
+  form.append(grid);
+  const status=el('div'),submit=el('button','primary','Continue');submit.type='submit';
+  const actions=el('div','dialog-actions');actions.append(submit);form.append(status,actions);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    clearFieldErrors(form);
+    let firstBad=null;
+    for(const f of modal.fields){
+      const value=fields[f.id].value;
+      let problem='';
+      if(f.required&&!value.trim())problem='This field is required.';
+      else if(value&&f.min&&value.length<f.min)problem='Use at least '+f.min+' characters.';
+      else if(value&&f.max&&value.length>f.max)problem='Use at most '+f.max+' characters.';
+      if(problem){fieldError(wraps[f.id],problem);firstBad=firstBad||fields[f.id]}
+    }
+    if(firstBad){firstBad.focus();return}
+    return flow.act('api/modal',{control:modal.control,fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),channel:contextChannel()},submit);
+  };
+  form.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit()}});
+  box.append(form);parent.append(box);
+  form.querySelector('input,textarea')?.focus({preventScroll:true});
+}
+function fieldError(wrap,text){wrap.classList.add('invalid');wrap.append(el('small','field-error',text));const input=wrap.querySelector('input,select,textarea');if(input)input.setAttribute('aria-invalid','true')}
+function clearFieldErrors(root){for(const w of root.querySelectorAll('.field.invalid'))w.classList.remove('invalid');for(const n of root.querySelectorAll('.field-error'))n.remove();for(const n of root.querySelectorAll('[aria-invalid]'))n.removeAttribute('aria-invalid')}
+function contextChannel(){return state?.default_channel}
+
+/* ==========================================================================
+   Tool forms
+   ========================================================================== */
+const plainDescriptions={host:'Choose when the friendly starts and its basic settings.',manage:'Open the full match controls, including quick lineup swaps and host handover.',link:'Give players the Roblox private-server link.',reschedule:'Move the kickoff to a different time.',lock:'Stop new signups for the current friendly.',unlock:'Let players sign up again.',cancel:'Cancel the friendly and notify its players.',complete:'Finish the match, answer the MOTM prompt, then optionally enter results.',generate_lineups:'Ask the bot to rebuild the first-half and second-half teams.',lineup_edit:'Choose who plays in a position for either half.',lineup_clear:'Remove a manual position choice so the bot can choose again.',gameplan:'Choose the strongest competitive lineup from the available players.',attendance:'See late arrivals and no-shows. Everyone else counts automatically.',clear_late:'Remove an accidental late mark.',late:'Record a late arrival.',noshow:'Mark an absent player using the existing warning rules.',show:'Restore a player after they arrive.',motm:'Select this friendly’s Man of the Match.',fm_result:'Enter the score, opponent and optional player stats, then review before publishing.',player_ovr:'Give a player a 0–99 rating or update your previous rating.',scout:'Compare the squad by position, ability and match stats.',player_edit:'Correct a player’s registered profile.',profile:'See the player’s registered information and OVR.',stats:'See their friendly performance totals.',history:'See the player’s previous friendlies.',host_stats:'Review a host’s activity and player feedback.',postfriendlyfeedback:'Ask eligible players to rate the host they played with.',admin_onboard:'Send one member an onboarding invitation.','onboard all':'Invite all eligible members who have not onboarded.','onboard me':'Continue your own onboarding.',academy_sync:'Update onboarded roles and Roblox nicknames.',academy_access_setup:'Apply the server’s onboarding channel-access rules.',academy_access_restore:'Restore the saved channel permissions.',ratings:'Record competitive ratings, goals, assists and MOTM in the full editor.',game_stats_adjust:'Correct a recorded competitive-game total.',game_stats_import:'Import the old goals, assists and MOTM totals.',training_assign:'Invite a member to Host or Staff training.',training_review:'Check a trainee’s progress.',training_card_retry:'Try sending a graduation card again.',staff_training:'Continue training that an admin assigned to you.',postmatch_status:'Check whether results and award cards were delivered.',postmatch_retry:'Retry a failed result or award delivery.',clips_setup:'Choose where friendly clips are posted.',clips_connect:'Connect your existing clip uploader.',clips_disconnect:'Disconnect your clip uploader.',autofind:'Change opponent-search settings. The finder service stays disabled.',autofind_reset:'Reset the opponent search. This does not start the disabled finder.',finder_resume:'Clear a reviewed hold. This does not start the finder service.'};
+function description(command){return plainDescriptions[command.name]||command.description}
 function allowed(name){return state.commands.find(c=>c.name===name)?.allowed}
 function tool(name){return state.commands.find(c=>c.name===name)}
-function openTool(name,preset={},expectedFriendly=null){const command=tool(name);if(!command)return toast('This tool is unavailable. Refresh the panel.');if(!command.allowed)return toast('Your role cannot use this tool.');if(name==='ratings')return openRatings();if(name==='manage'&&!command.parameters.length){const dialog=showDialog('Your match controls','Choose what you want to change below.');return runAction('api/run',{command:name,args:{},channel:contextChannel(),expected_friendly_id:expectedFriendly},dialog)}showForm(command,preset,expectedFriendly)}
-function render(){const content=$('content');content.replaceChildren();if(current==='My friendly')return overview();if(current==='Player directory')return playersPage();if(current==='Match archive')return archivePage();if(current==='My bot inbox')return inboxPage();if(current==='Audit log')return auditPage();if(current==='How to use this panel')return guidePage();if(current==='Team management')return teamPage();hero(current==='All tools'?'Every function. Nothing removed.':current,'Choose what you want to do. Your usual permissions and match rules still apply.');if(current==='Autofind')content.append(el('div','notice',state.finder_note));if(current==='Game ratings & stats')content.append(el('div','notice info','Open the ratings studio to record a competitive game, rate players, add goals and assists, and choose MOTM.'));if(current==='Lineups')content.append(el('div','notice info','For a quick swap: open match controls, then choose Quick Lineup Edit.'));if(current==='Hosting & training')content.append(el('div','notice info','An admin invites the trainee. The training itself happens in their private bot messages.'));if(current==='All tools')return advancedPage();renderTools(state.commands.filter(c=>c.category===current&&c.allowed),content)}
 
-function overview(){const active=state.friendlies.filter(f=>['open','locked','started'].includes(f.status));const own=active.filter(f=>f.own);const latest=state.friendlies.find(f=>f.status==='completed'&&f.own);hero('My friendly','Start here. Prepare your team, run the match, then finish with MOTM and optional results.',allowed('host')?button('+ Create a friendly',()=>openTool('host'),'primary'):null);const match=el('section','card');match.append(el('div','eyebrow','YOUR MATCH'));if(own.length){for(const f of own)match.append(matchCard(f))}else{match.append(el('h2','','You are not hosting an active friendly.'),el('p','','Create a new friendly when you are ready. If you are taking over another host’s match, open its controls below.'));if(latest)match.append(el('div','plain-help','Your latest completed friendly: #'+latest.id),button('Finish its results',()=>openTool('fm_result',{friendly_id:latest.id}),'small'))}const quick=el('div','simple-actions');quick.append(button('My private bot messages',()=>navigate('My bot inbox'),'small'),button('Find a past friendly',()=>navigate('Match archive'),'small'));match.append(quick);match.id='liveFriendly';$('content').append(match);refreshLive();const steps=el('section','section'),grid=el('div','cards tasks');steps.append(el('h2','','What do you need to do?'));const workflows=[['1 · PREPARE','Before kickoff','Set your players, lineup and server link.',[['manage','Change a player or position'],['generate_lineups','Rebuild the lineups'],['link','Add or change the server link'],['reschedule','Change kickoff time']]],['2 · PLAY','During the friendly','Check who arrived and keep the team up to date.',[['manage','Open all match controls'],['attendance','See attendance'],['noshow','Mark someone absent'],['show','Restore a player who arrived']]],['3 · FINISH','After the final whistle','Choose MOTM, complete the match and optionally publish results.',[['motm','Choose MOTM'],['complete','Complete the friendly'],['fm_result','Enter or edit the results'],['player_ovr','Give a player an OVR']]]];for(const [number,title,description,actions] of workflows){const card=el('article','card task-card');card.append(el('div','step-number',number),el('h2','',title),el('p','',description));for(const [name,label] of actions)if(allowed(name))card.append(button(label,()=>openTool(name),name==='complete'?'primary':''));if(number.startsWith('3'))card.append(el('small','muted','Completing a friendly keeps the existing MOTM confirmation. Results remain optional.'));grid.append(card)}steps.append(grid);$('content').append(steps);if(state.actor.tier!=='Host'){const team=el('section','section card');team.append(el('h2','','Managing the team?'),el('p','','Scouting, player changes and onboarding are together in Team management.'),button('Open team management',()=>navigate('Team management'),'small'));if(state.actor.admin)team.append(el('div','plain-help','Admin settings, training assignments and recovery tools are under Advanced tools.'));$('content').append(team)}const others=active.filter(f=>!f.own);if(others.length){const details=el('details','section');details.append(el('summary','','Other active friendlies ('+others.length+')'));for(const f of others)details.append(matchCard(f));$('content').append(details)}}
-function teamPage(){hero('Team management','Find a player, review the squad, or help someone join. Match-day controls stay under My friendly.');const grid=el('div','cards');const items=[['scout','Find players for the next game','Compare positions, OVR and match performance.'],['player_edit','Update a player’s profile','Correct their registered information and preferences.'],['admin_onboard','Help a player onboard','Send one person a private onboarding invitation.'],['suspension','Review a suspension','Check or clear a player’s suspension.'],['host_stats','Review host history','See hosting activity and player feedback.'],['postfriendlyfeedback','Ask players for host feedback','Send the optional survey using the existing eligibility rules.']];for(const [name,title,description] of items)if(allowed(name)){const card=el('article','card action');card.append(el('h3','',title),el('p','',description),button('Open',()=>openTool(name)));grid.append(card)}$('content').append(button('Browse all players',()=>navigate('Player directory'),'primary'),grid);if(state.actor.admin){const admin=el('section','section card');admin.append(el('h2','','Admin tasks'),el('p','','Record a competitive game or invite someone to training. The rest of your settings remain in Advanced tools.'));for(const [name,label] of [['ratings','Open match ratings'],['training_assign','Invite someone to training']])if(allowed(name))admin.append(button(label,()=>openTool(name),'small'));$('content').append(admin)}}
-function advancedPage(){const filter=el('div','advanced-filter'),target=el('div'),check=el('label','check restricted'),showRestricted=el('input');showRestricted.type='checkbox';check.append(showRestricted,el('span','','Show functions for other roles'));let selected='All';function draw(){target.replaceChildren();const list=state.commands.filter(c=>(selected==='All'||c.category===selected)&&(c.allowed||showRestricted.checked));target.append(el('p','plain-help',list.length+' functions · Choose a category or use the search at the top.'));renderTools(list,target);for(const b of filter.children)b.classList.toggle('active',b.textContent===selected)}for(const category of ['All',...categories.filter(cat=>state.commands.some(c=>c.category===cat))])filter.append(button(category,()=>{selected=category;draw()},'small'));showRestricted.onchange=draw;$('content').append(filter,check,target);draw()}
+/* Pins and recently used tools (per browser) */
+const PIN_KEY='nnsc_staff_pins',RECENT_KEY='nnsc_staff_recent';
+const pinned=()=>store.json(PIN_KEY,[]).filter(n=>typeof n==='string'&&tool(n)?.allowed);
+const recent=()=>store.json(RECENT_KEY,[]).filter(n=>typeof n==='string'&&tool(n)?.allowed);
+function togglePin(name){const list=store.json(PIN_KEY,[]);const next=list.includes(name)?list.filter(n=>n!==name):[...list,name];store.setJson(PIN_KEY,next);return next.includes(name)}
+function noteRecent(name){const list=store.json(RECENT_KEY,[]).filter(n=>n!==name);list.unshift(name);store.setJson(RECENT_KEY,list.slice(0,8))}
 
-function matchCard(f){const box=el('article','match'),row=el('div','row wrap');row.append(el('strong','','Friendly #'+f.id),el('span','tag'+(f.status==='started'?' live':''),f.status));box.append(row,el('div','details',new Date(f.start_ts*1000).toLocaleString()+' · Host: '+f.host+(f.own?' · Your match':'')));if(f.notes)box.append(el('p','',f.notes));const buttons=el('div','row wrap');if(f.status==='completed'&&(f.own||state.actor.admin))buttons.append(button('Enter or edit results',()=>openTool('fm_result',{friendly_id:f.id}),'small'));if(['open','locked','started'].includes(f.status)&&(f.own||state.actor.admin))buttons.append(button('Open controls',()=>openTool('manage'),'primary small'));if(allowed('postmatch_status'))buttons.append(button('Delivery status',()=>openTool('postmatch_status',{friendly_id:f.id}),'small'));if(f.discord_url)buttons.append(link('Original post',f.discord_url));box.append(buttons);return box}
-const plainDescriptions={host:'Choose when the friendly starts and its basic settings.',manage:'Open the full match controls, including quick lineup swaps and host handover.',link:'Give players the Roblox private-server link.',reschedule:'Move the kickoff to a different time.',lock:'Stop new signups for the current friendly.',unlock:'Let players sign up again.',cancel:'Cancel the friendly and notify its players.',complete:'Finish the match, answer the MOTM prompt, then optionally enter results.',generate_lineups:'Ask the bot to rebuild the first-half and second-half teams.',lineup_edit:'Choose who plays in a position for either half.',lineup_clear:'Remove a manual position choice so the bot can choose again.',gameplan:'Choose the strongest competitive lineup from the available players.',attendance:'See late arrivals and no-shows. Everyone else counts automatically.',clear_late:'Remove an accidental late mark.',late:'Record a late arrival.',noshow:'Mark an absent player using the existing warning rules.',show:'Restore a player after they arrive.',motm:'Select this friendly’s Man of the Match.',fm_result:'Enter the score, opponent and optional player stats, then review before publishing.',player_ovr:'Give a player a 0–99 rating or update your previous rating.',scout:'Compare the squad by position, ability and match stats.',player_edit:'Correct a player’s registered profile.',profile:'See the player’s registered information and OVR.',stats:'See their friendly performance totals.',history:'See the player’s previous friendlies.',host_stats:'Review a host’s activity and player feedback.',postfriendlyfeedback:'Ask eligible players to rate the host they played with.',admin_onboard:'Send one member an onboarding invitation.', 'onboard all':'Invite all eligible members who have not onboarded.', 'onboard me':'Continue your own onboarding.',academy_sync:'Update onboarded roles and Roblox nicknames.',academy_access_setup:'Apply the server’s onboarding channel-access rules.',academy_access_restore:'Restore the saved channel permissions.',ratings:'Record competitive ratings, goals, assists and MOTM in the full editor.',game_stats_adjust:'Correct a recorded competitive-game total.',game_stats_import:'Import the old goals, assists and MOTM totals.',training_assign:'Invite a member to Host or Staff training.',training_review:'Check a trainee’s progress.',training_card_retry:'Try sending a graduation card again.',staff_training:'Continue training that an admin assigned to you.',postmatch_status:'Check whether results and award cards were delivered.',postmatch_retry:'Retry a failed result or award delivery.',clips_setup:'Choose where friendly clips are posted.',clips_connect:'Connect your existing clip uploader.',clips_disconnect:'Disconnect your clip uploader.',autofind:'Change opponent-search settings. The finder service stays disabled.',autofind_reset:'Reset the opponent search. This does not start the disabled finder.',finder_resume:'Clear a reviewed hold. This does not start the finder service.'};
-function description(command){return plainDescriptions[command.name]||command.description}
-function renderTools(list,parent){const grid=el('div','cards');for(const c of list){const card=el('article','card action');const top=el('div','row');top.append(el('div','icon-box',c.title.charAt(0)),el('span','tag',c.category));card.append(top,el('h3','',c.title),el('p','',description(c)));if(c.access!=='Host')card.append(el('small','muted',c.access+' access'));const b=button(c.allowed?'Open tool':'Restricted to another role',()=>openTool(c.name));b.disabled=!c.allowed;card.append(b);grid.append(card)}parent.append(grid);if(!list.length)parent.append(el('div','empty','No tools in this workspace.'))}
-function renderSearch(query){if(!query.trim())return render();hero('Find your next action.','Search by tool name, purpose or player.');const q=query.toLowerCase();renderTools(state.commands.filter(c=>c.allowed&&[c.name,c.title,c.description,description(c),c.category].some(v=>v.toLowerCase().includes(q))),$('content'));const matches=state.players.filter(p=>[p.roblox_username,p.discord_name,...p.prefs].some(v=>v.toLowerCase().includes(q)));if(matches.length){$('content').append(el('h2','section','Matching players'));renderPlayerTable(matches)}}
-async function archivePage(){hero('Every friendly, within reach.','Find an old match by ID or notes. Open its original post, inspect delivery status, or record missing results.');const bar=el('div','toolbar'),search=el('input'),status=el('select');search.placeholder='Match ID or note…';search.setAttribute('aria-label','Search match archive');status.append(new Option('All match statuses',''));for(const value of ['open','locked','started','completed','cancelled'])status.append(new Option(value,value));bar.append(search,status);const target=el('div'),pagination=el('div','row');$('content').append(bar,target,pagination);let page=0,timer;async function draw(){target.replaceChildren(el('div','busy','Loading the match archive…'));try{const data=await request('api/friendlies?'+new URLSearchParams({page,status:status.value,search:search.value}));target.replaceChildren();for(const match of data.matches)target.append(matchCard(match));if(!data.matches.length)target.append(el('div','empty','No matches found.'));pagination.replaceChildren();const previous=button('Previous',()=>{page--;draw()},'small'),next=button('Next',()=>{page++;draw()},'small');previous.disabled=page===0;next.disabled=page+1>=data.pages;pagination.append(previous,el('span','counts','Page '+(page+1)+' of '+data.pages+' · '+data.total+' matches'),next)}catch(e){target.replaceChildren();errorBox(target,e)}}status.onchange=()=>{page=0;draw()};search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=0;draw()},350)};draw()}
-function playersPage(){hero('Know your squad.','Search registered Roblox names, preferred positions and nationalities. Open profiles, stats, ratings or edits from each player.');const bar=el('div','toolbar'),search=el('input'),position=el('select');search.placeholder='Search players or nationality…';search.setAttribute('aria-label','Search players');position.append(new Option('All positions',''));for(const p of [...new Set(state.players.flatMap(p=>p.prefs))].sort())position.append(new Option(p,p));bar.append(search,position);$('content').append(bar);const target=el('div');$('content').append(target);const draw=()=>{target.replaceChildren();renderPlayerTable(state.players.filter(p=>(!position.value||p.prefs.includes(position.value))&&[p.roblox_username,p.discord_name,p.nationality].some(v=>String(v).toLowerCase().includes(search.value.toLowerCase()))),target)};search.oninput=draw;position.onchange=draw;draw()}
-function renderPlayerTable(players,parent=$('content')){const wrap=el('div','table-wrap'),table=el('table'),head=el('thead'),hr=el('tr');for(const title of ['Player','Positions','Nationality','Self-rating /10','Actions'])hr.append(el('th','',title));head.append(hr);table.append(head);const body=el('tbody');for(const p of players.sort((a,b)=>a.roblox_username.localeCompare(b.roblox_username))){const tr=el('tr'),name=el('td');name.append(el('strong','',p.roblox_username),el('small','',p.discord_name));tr.append(name,el('td','',p.prefs.join(' · ')),el('td','',p.nationality),el('td','',String(p.skill)+'/10'));const actions=el('td');for(const [command,label] of [['profile','Profile'],['stats','Stats'],['history','History'],['player_edit','Edit'],['player_ovr','OVR']])if(allowed(command))actions.append(button(label,()=>openTool(command,{player:command==='game_stats_adjust'?p.id:p.roblox_username}),'pill-button'));tr.append(actions);body.append(tr)}table.append(body);wrap.append(table);parent.append(wrap);if(!players.length)parent.append(el('div','empty','No matching players.'))}
-function showDialog(title,description=''){const backdrop=el('div','modal-backdrop'),dialog=el('section','dialog');dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);const head=el('div','dialog-head'),left=el('div');left.append(el('h2','',title),el('p','',description));head.append(left,button('✕',closeDialog,'small'));dialog.append(head);backdrop.append(dialog);$('overlay').replaceChildren(backdrop);$('overlay').hidden=false;document.body.style.overflow='hidden';backdrop.onclick=e=>{if(e.target===backdrop&&!running)closeDialog()};return dialog}
-function closeDialog(){if(running)return toast('This action is still running. Wait for its result.');$('overlay').hidden=true;$('overlay').replaceChildren();document.body.style.overflow=''}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!running)closeDialog()});
-function makeField(p,preset){const wrap=el('div','field'+(p.name==='notes'||p.name==='message'?' wide':'')),label=el('label','',p.label);if(p.required)label.append(el('span','required','REQUIRED'));wrap.append(label);let input;if(p.choices.length){input=el('select');if(!p.required)input.append(new Option('Use default',''));else input.append(new Option('Choose…',''));for(const ch of p.choices)input.append(new Option(ch.name,String(ch.value)))}else if(p.type===5){input=el('select');input.append(new Option('Use default',''),new Option('Yes','true'),new Option('No','false'))}else if(p.type===7){input=el('select');input.append(new Option(p.required?'Choose channel…':'Use default',''));for(const ch of state.channels)input.append(new Option('#'+ch.name,ch.id))}else if(p.type===6){input=el('input');input.placeholder='Search name or paste Discord user ID';input.setAttribute('list','members-list')}else if(p.name==='message'||p.name==='notes'){input=el('textarea');input.placeholder=p.name==='message'?'Paste the Discord message link or ID':'Optional note'}else{input=el('input');input.type=[4,10].includes(p.type)?'number':'text';if(p.type===4)input.step='1';if(p.min!==null&&p.type!==3)input.min=p.min;if(p.max!==null&&p.type!==3)input.max=p.max;if(p.name==='player'||p.name==='host'){input.setAttribute('list','players-list');input.placeholder='Registered Roblox name, Discord ID or @mention'}if(p.name==='minutes_from_now')input.placeholder='Minutes from now';if(p.name==='friendly_id')input.placeholder='Latest completed match if left blank'}input.name=p.name;input.id='field-'+p.name;label.htmlFor=input.id;if(p.name in preset)input.value=String(preset[p.name]);else if(p.default!==null)input.value=String(p.default);wrap.append(input);if(p.description)wrap.append(el('small','',p.description));if(p.name==='skill')wrap.append(el('small','','Self-rating uses 0–10. Host OVR uses 0–99.'));return {wrap,input}}
-function showForm(command,preset={},expectedFriendly=null){const dialog=showDialog(command.title,description(command)),form=el('form'),grid=el('div','field-grid'),optional=el('details','optional-fields'),optionalGrid=el('div','field-grid'),fields={};optional.append(el('summary','','More options (optional)'),optionalGrid);const members=el('datalist');members.id='members-list';const playerList=el('datalist');playerList.id='players-list';for(const p of state.players){const a=el('option');a.value=p.id;a.label=p.roblox_username+' · '+p.discord_name;members.append(a);playerList.append(new Option(p.roblox_username,p.roblox_username))}form.append(members,playerList);for(const p of command.parameters){const field=makeField(p,preset);fields[p.name]=field.input;if(p.required||p.name in preset)grid.append(field.wrap);else optionalGrid.append(field.wrap);if(p.autocomplete){const suggestions=el('div','suggestions');suggestions.hidden=true;field.wrap.append(suggestions);let timeout;field.input.oninput=()=>{clearTimeout(timeout);timeout=setTimeout(async()=>{try{const result=await request('api/suggest',{command:command.name,parameter:p.name,current:field.input.value,args:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),channel:contextChannel()});suggestions.replaceChildren();for(const ch of result.choices)suggestions.append(button(ch.name,()=>{field.input.value=ch.value;suggestions.hidden=true},'small'));suggestions.hidden=!result.choices.length}catch{suggestions.hidden=true}},300)}}}if(!grid.children.length)form.append(el('p','plain-help','You can continue using the bot’s default choices. Open More options to change them.'));form.append(grid);if(optionalGrid.children.length)form.append(optional);let confirmed=null;if(command.warning){form.append(el('div','notice',command.warning));const check=el('label','check');confirmed=el('input');confirmed.type='checkbox';check.append(confirmed,el('span','','I understand and want to continue.'));form.append(check)}const status=el('div'),actions=el('div','dialog-actions'),submit=el('button','primary','Continue');submit.type='submit';actions.append(button('Close',closeDialog),submit);form.append(status,actions);dialog.append(form);form.onsubmit=async e=>{e.preventDefault();status.replaceChildren();try{const args={};for(const p of command.parameters){const raw=fields[p.name].value;if(raw===''){if(p.required)throw Error('Complete '+p.label+'.');continue}args[p.name]=p.type===5?raw==='true':[4,10].includes(p.type)?Number(raw):raw}if(confirmed&&!confirmed.checked)throw Error('Confirm the action before continuing.');await runAction('api/run',{command:command.name,args,channel:contextChannel(),confirmed:!!confirmed?.checked,expected_friendly_id:expectedFriendly},dialog,submit)}catch(e){errorBox(status,e)}};setTimeout(()=>form.querySelector('input,select,textarea')?.focus(),40)}
-function contextChannel(){return state?.default_channel}
-async function runAction(path,body,parent,trigger){if(running)return toast('Wait for the current action.');running=true;if(trigger)trigger.disabled=true;const status=el('div','busy');status.append(el('span','spinner'),document.createTextNode('Working with the academy bot…'));parent.append(status);const requestId=crypto.randomUUID();try{const started=await request(path,{...body,request_id:requestId});let finished;for(let n=0;n<240;n++){await new Promise(r=>setTimeout(r,n<4?350:1250));finished=await request('api/job/'+encodeURIComponent(started.job));if(finished.done)break}if(!finished?.done)throw Error('The action is still running. Check the bot before repeating it.');if(finished.result?.error)throw Error(finished.result.error);status.remove();renderResult(finished.result,parent);try{if(current==='My friendly')await refreshLive();state=await request('api/state');$('coverage').textContent=state.commands.length+' bot tools connected + interactive workflows'}catch{}}catch(e){status.remove();errorBox(parent,e)}finally{running=false;if(trigger)trigger.disabled=false}}
-function renderResult(result,parent){for(const message of result.messages||[])renderMessage(message,parent);if(result.modal)renderModal(result.modal,parent);if(!(result.messages||[]).length&&!result.modal)parent.append(el('div','notice info','The bot handled this action. If it sends a private follow-up, open My bot inbox.'))}
-function renderMessage(message,parent){const box=el('div','response');if(message.content)box.append(markdown(message.content));for(const embed of message.embeds||[]){const card=el('div','embed');if(embed.title)card.append(el('h3','',embed.title));if(embed.description)card.append(markdown(embed.description));const grid=el('div','embed-fields');for(const field of embed.fields||[]){const f=el('div',field.inline?'':'wide');f.append(el('strong','',field.name),markdown(field.value));grid.append(f)}card.append(grid);if(embed.image?.url){const image=el('img');const src=safeUrl(embed.image.url);if(src){image.src=src;image.alt=embed.title||'Bot image';card.append(image)}}if(embed.footer?.text)card.append(el('small','',embed.footer.text));box.append(card)}for(const f of message.files||[]){const b=button('Download '+f.name,()=>{const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes]));const a=el('a');a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'small');box.append(b)}for(const a of message.attachments||[]){if(/\.(png|jpe?g|webp)$/i.test(a.name)){const img=el('img');img.src=safeUrl(a.url)||'';img.alt=a.name;img.loading='lazy';img.style.maxWidth='100%';box.append(img)}box.append(link('Open '+a.name,a.url));}if(message.discord_url)box.append(link('Open original in Discord',message.discord_url));const components=el('div','components');for(const c of message.components||[]){if(c.type===2){if(c.url){components.append(link(c.label||'Open link',c.url));continue}const b=button((c.emoji?.name?c.emoji.name+' ':'')+(c.label||'Continue'),()=>runAction('api/component',{control:message.control,index:c.index,channel:contextChannel()},box,b),'small'+(c.style===3?' primary':c.style===4?' danger':''));b.disabled=!!c.disabled;components.append(b)}else if([3,5,6,7,8].includes(c.type)){const row=el('div','component-row'),select=el('select');select.setAttribute('aria-label',c.placeholder||'Choose an option');select.multiple=(c.max_values||1)>1;if(!select.multiple)select.append(new Option(c.placeholder||'Choose…',''));let options=c.options||[];if(c.type===5||c.type===7)options=state.players.map(p=>({label:p.roblox_username+' · '+p.discord_name,value:p.id}));if(c.type===8)options=state.channels.map(ch=>({label:'#'+ch.name,value:ch.id}));for(const o of options){const option=new Option(o.label,o.value);option.selected=!!o.default;select.append(option)}select.disabled=!!c.disabled;const b=button('Apply',()=>{const values=[...select.selectedOptions].map(o=>o.value).filter(Boolean);return runAction('api/component',{control:message.control,index:c.index,values,channel:contextChannel()},box,b)},'small');b.disabled=!!c.disabled;row.append(select,b);components.append(row)}}if(components.children.length)box.append(components);parent.append(box)}
-function renderModal(modal,parent){const box=el('section','response'),form=el('form'),grid=el('div','field-grid');box.append(el('h3','',modal.title));const fields={};for(const f of modal.fields){const wrap=el('div','field'+(f.paragraph?' wide':'')),input=el(f.paragraph?'textarea':'input'),label=el('label','',f.label);input.id='modal-'+f.id;label.htmlFor=input.id;input.value=f.default;input.placeholder=f.placeholder;input.required=f.required;if(f.min!==null)input.minLength=f.min;if(f.max!==null)input.maxLength=f.max;fields[f.id]=input;wrap.append(label,input);grid.append(wrap)}form.append(grid);const submit=el('button','primary','Continue');submit.type='submit';const actions=el('div','dialog-actions');actions.append(submit);form.append(actions);form.onsubmit=e=>{e.preventDefault();return runAction('api/modal',{control:modal.control,fields:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),channel:contextChannel()},box,submit)};box.append(form);parent.append(box);box.scrollIntoView({behavior:'smooth',block:'nearest'})}
-async function inboxPage(){hero('Your bot inbox.','Private results forms, hosting handovers, surveys and reminders. Interact here or open the original Discord conversation.');const target=el('div');$('content').append(target);target.append(el('div','busy','Loading your private bot conversation…'));try{const result=await request('api/inbox');target.replaceChildren();for(const message of result.messages)renderMessage(message,target);if(!result.messages.length)target.append(el('div','empty','No recent bot messages. New private workflows will appear here.'))}catch(e){target.replaceChildren();errorBox(target,e)}}
-async function auditPage(){hero('Every action has a trail.','Review the latest 100 recorded changes and their actors. Full records are also queued to your academy audit channel.');const target=el('div');$('content').append(target);try{const result=await request('api/audit');for(const event of result.events){const box=el('details','response'),summary=el('summary','',event.action+' · '+new Date(event.created*1000).toLocaleString()+' · '+(state.players.find(p=>p.id===event.actor)?.roblox_username||event.actor));box.append(summary,el('pre','response-content',JSON.stringify(JSON.parse(event.payload),null,2)));target.append(box)}}catch(e){errorBox(target,e)}}
-async function openRatings(){try{const response=await request('api/ratings-link',{});const dialog=showDialog('Match ratings studio','The complete match editor runs on your existing secure backend. Your personal sign-in is included.');dialog.append(link('Open the ratings studio →',response.url));dialog.append(el('div','notice info','Rate players, add goals and assists, select MOTM, publish results, export images and edit saved matches. Game totals update through the same existing system.'))}catch(e){toast(e.message)}}
-function guidePage(){hero('Start with My friendly.','Start with the job you want to do. The panel uses the bot’s existing rules and keeps every available command discoverable.');const grid=el('div','guide-grid');const guides=[['Host a friendly',['Open My friendly → Create a friendly. Set minutes until kickoff, formation, region, notes and an optional server link.','Open match controls for player swaps, attendance, link changes, host transfers and match controls.','Finish friendly. Answer the MOTM prompt first, then optionally enter results from the response or your bot inbox.']],['Change the lineup quickly',['Open match controls → Quick Lineup Edit.','Choose both halves, the first half or the second half.','Choose a signed player, then their new position. Existing swap and lineup checks are reused.']],['Record a completed result',['Open Past friendlies, find the match, then choose Enter or edit results. Pick a historical match ID if needed.','Enter opponent, score, optional goal/assist shorthand, honorable mentions and notes.','Review the preview, choose any missing MOTM, then publish. Results and award deliveries remain queued.']],['Give a player an OVR',['Open Players, find the player, then select OVR.','Use a 0–99 assessment. The host must have hosted the qualifying friendly.','Each host has one editable rating per player. Host ratings are averaged; self-ratings remain on the 0–10 scale.']],['Invite and train staff',['An admin opens Team management → Invite someone to training.','Select the member and Host or Staff track. The bot invites them privately.','Questions, practical tasks, repeated wrong answers and completion requirements remain enforced.']],['Use the ratings studio',['An admin opens Team management → Open match ratings.','Your admin-only studio tracks ratings, goals, assists, MOTM and saved matches.','G/A is calculated. Historical game counts are not invented.']],['Control who can act',['Every request verifies current server membership, role and training access.','Hidden buttons are not the security boundary: the backend also rejects unauthorized actions.','Changing a role takes effect on subsequent requests. A browser remembers you for up to 30 days, including after a bot restart. Sign out to remove access from this browser.']],['Connections and recovery',['The finder remains disabled after the account deletion. These controls do not start it.','Clips setup and connection tools retain their existing uploader workflows.','Check delivery status before retrying any uncertain message. Check the audit log when reviewing changes.']]];for(const [title,steps] of guides){const card=el('article','card'),ol=el('ol');card.append(el('h3','',title));for(const step of steps)ol.append(el('li','',step));card.append(ol);grid.append(card)}$('content').append(grid,el('div','notice info','The complete tool list is generated from the running bot, including subcommands. Newly registered tools automatically appear under Other tools until categorized. Discord messages, player invitations, private forms and notifications still reach their original recipients.'))}
-window.addEventListener('storage',e=>{if(e.key==='nnsc_staff_session'){if(!e.newValue)signOut(false);else if(e.newValue!==token)location.reload()}});
-let liveBusy=false,lastLiveId=null;
-async function refreshLive(){if(liveBusy||!token||!state||current!=='My friendly'||!$('liveFriendly'))return;liveBusy=true;const target=$('liveFriendly');try{const data=await request('api/live');if(current!=='My friendly'||!target.isConnected)return;const match=data.match;const oldStatus=target.querySelector('.live-status');if(oldStatus)oldStatus.remove();if(data.updating){target.prepend(el('div','notice info live-status','The bot is updating this friendly’s lineups…'));return}target.replaceChildren(el('div','eyebrow','LIVE FRIENDLY · CHECKED '+new Date(data.checked*1000).toLocaleTimeString()));if(!match){lastLiveId=null;target.append(el('h2','','No active friendly right now.'),el('p','','Completed matches and their results are under Past friendlies.'),button('Open past friendlies',()=>navigate('Match archive'),'small'));return}lastLiveId=match.id;const row=el('div','row wrap');row.append(el('h2','','Friendly #'+match.id),el('span','tag live',match.status));target.append(row,el('p','',new Date(match.start_ts*1000).toLocaleString()+' · Host: '+match.host+' · '+match.players.length+'/'+match.max_players+' signed up'));if(match.notes)target.append(el('p','',match.notes));if(match.game_link)target.append(link('Open the Roblox server',match.game_link));const teams=el('div','guide-grid');for(const half of ['1','2']){const card=el('section','match');card.append(el('h3','','Half '+half));for(const position of match.positions){const uid=match.lineups[half][position],player=match.players.find(p=>p.id===uid);const row=el('div','row');row.append(el('strong','',position),el('span','',player?.name|| (uid?'Player '+uid:'OPEN')));card.append(row)}teams.append(card)}target.append(teams,el('h3','section','Players · late & no-show'));if(!match.players.length)target.append(el('p','','No players signed up yet.'));else{const wrap=el('div','table-wrap'),table=el('table'),head=el('tr');for(const title of ['Player','Status','1st half','2nd half','Actions'])head.append(el('th','',title));const header=el('thead');header.append(head);table.append(header);const body=el('tbody');for(const player of match.players){const row=el('tr');const name=el('td');name.append(el('strong','',player.name),el('small','',player.prefs.join(' · ')));row.append(name,el('td','',{'unmarked':'—','present':'—','late':'Late','noshow':'No-show'}[player.attendance]||player.attendance));for(const half of ['1','2'])row.append(el('td','',Object.entries(match.lineups[half]).find(([pos,uid])=>uid===player.id)?.[0]||'Bench'));const actions=el('td');if(match.can_manage){for(const [command,label] of (player.attendance==='noshow'?[['show','Arrived late']]:player.attendance==='late'?[['clear_late','Clear late'],['noshow','No-show']]:[['late','Late'],['noshow','No-show']])){if(!allowed(command))continue;const b=button(label,()=>openTool(command,{player:player.id},match.id),'pill-button'+(command==='noshow'?' danger':''));if(command==='noshow'&&data.checked<match.noshow_at){b.disabled=true;b.title='No-show unlocks five minutes after kickoff.'}actions.append(b)}}else actions.append(el('small','muted','Host manages attendance'));row.append(actions);body.append(row)}table.append(body);wrap.append(table);target.append(wrap)}const actions=el('div','simple-actions');if(match.can_manage&&allowed('manage'))actions.append(button('Change lineup / match controls',()=>openTool('manage',{},match.id),'primary'));actions.append(button('My private bot messages',()=>navigate('My bot inbox'),'small'));target.append(actions);if(match.can_manage)target.append(el('p','plain-help','Everyone counts automatically unless marked no-show. Mark late arrivals only when needed. No-show unlocks five minutes after kickoff. It issues the existing warning and removes the player from the lineups. If they arrive later, choose Arrived late.'));}catch(e){if(target.isConnected){target.querySelector('.live-status')?.remove();target.prepend(el('div','error live-status','Live updates paused: '+e.message+' Showing the last loaded information.'))}}finally{liveBusy=false}}
+function openTool(name,preset={},expectedFriendly=null){
+  const command=tool(name);
+  if(!command)return toast('This tool is unavailable. Refresh the panel.');
+  if(!command.allowed)return toast('Your role cannot use this tool.');
+  if(!$('overlay').hidden&&running)return toast('Wait for the current action to finish.');
+  if(name==='ratings')return openRatings();
+  noteRecent(name);
+  if(name==='manage'&&!command.parameters.length){
+    const dialog=showDialog('Your match controls','Choose what you want to change below.');
+    const flow=createFlow(dialog,{kind:'node',node:el('div')});
+    return flow.act('api/run',{command:name,args:{},channel:contextChannel(),expected_friendly_id:expectedFriendly},null,{replaceFirst:true});
+  }
+  showForm(command,preset,expectedFriendly);
+}
+async function openRatings(){
+  try{
+    const response=await request('api/ratings-link',{});
+    const dialog=showDialog('Match ratings studio','The complete match editor runs on your existing secure backend. Your personal sign-in is included.');
+    dialog.append(link('Open the ratings studio →',response.url));
+    dialog.append(el('div','notice info','Rate players, add goals and assists, select MOTM, publish results, export images and edit saved matches. Game totals update through the same existing system.'));
+  }catch(e){toast(e.message)}
+}
+function makeField(p,preset){
+  const wrap=el('div','field'+(p.name==='notes'||p.name==='message'?' wide':'')),label=el('label','',p.label);
+  if(p.required)label.append(el('span','required','REQUIRED'));
+  wrap.append(label);
+  let input;
+  if(p.choices.length){input=el('select');input.append(new Option(p.required?'Choose…':'Use default',''));for(const ch of p.choices)input.append(new Option(ch.name,String(ch.value)))}
+  else if(p.type===5){input=el('select');input.append(new Option('Use default',''),new Option('Yes','true'),new Option('No','false'))}
+  else if(p.type===7){input=el('select');input.append(new Option(p.required?'Choose channel…':'Use default',''));for(const ch of state.channels)input.append(new Option('#'+ch.name,ch.id))}
+  else if(p.type===6){input=el('input');input.placeholder='Search name or paste Discord user ID';input.setAttribute('list','members-list')}
+  else if(p.name==='message'||p.name==='notes'){input=el('textarea');input.placeholder=p.name==='message'?'Paste the Discord message link or ID':'Optional note'}
+  else{
+    input=el('input');input.type=[4,10].includes(p.type)?'number':'text';
+    if(p.type===4)input.step='1';
+    if(p.min!==null&&p.type!==3)input.min=p.min;
+    if(p.max!==null&&p.type!==3)input.max=p.max;
+    if(p.name==='player'||p.name==='host'){input.setAttribute('list','players-list');input.placeholder='Registered Roblox name, Discord ID or @mention'}
+    if(p.name==='minutes_from_now')input.placeholder='Minutes from now';
+    if(p.name==='friendly_id')input.placeholder='Latest completed match if left blank';
+  }
+  input.name=p.name;input.id='field-'+p.name;label.htmlFor=input.id;input.autocomplete='off';
+  if(p.required)input.setAttribute('aria-required','true');
+  if(p.name in preset)input.value=String(preset[p.name]);else if(p.default!==null)input.value=String(p.default);
+  wrap.append(input);
+  if(p.description)wrap.append(el('small','',p.description));
+  if(p.name==='skill')wrap.append(el('small','','Self-rating uses 0–10. Host OVR uses 0–99.'));
+  return {wrap,input};
+}
+function showForm(command,preset={},expectedFriendly=null){
+  const dialog=showDialog(command.title,description(command));
+  const form=el('form'),grid=el('div','field-grid'),optional=el('details','optional-fields'),optionalGrid=el('div','field-grid');
+  const fields={},wraps={};
+  form.noValidate=true;
+  optional.append(el('summary','','More options (optional)'),optionalGrid);
+  const members=el('datalist');members.id='members-list';
+  const playerList=el('datalist');playerList.id='players-list';
+  for(const p of state.players){const a=el('option');a.value=p.id;a.label=p.roblox_username+' · '+p.discord_name;members.append(a);playerList.append(new Option(p.roblox_username,p.roblox_username))}
+  form.append(members,playerList);
+  for(const p of command.parameters){
+    const field=makeField(p,preset);
+    fields[p.name]=field.input;wraps[p.name]=field.wrap;
+    if(p.required||p.name in preset)grid.append(field.wrap);else optionalGrid.append(field.wrap);
+    if(p.autocomplete){
+      const suggestions=el('div','suggestions');suggestions.hidden=true;field.wrap.append(suggestions);
+      let seq=0;
+      field.input.oninput=debounce(async()=>{
+        const mine=++seq;
+        try{
+          const result=await request('api/suggest',{command:command.name,parameter:p.name,current:field.input.value,args:Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),channel:contextChannel()});
+          if(mine!==seq)return;
+          suggestions.replaceChildren();
+          for(const ch of result.choices)suggestions.append(button(ch.name,()=>{field.input.value=ch.value;suggestions.hidden=true;field.input.focus()},'small'));
+          suggestions.hidden=!result.choices.length;
+        }catch{suggestions.hidden=true}
+      },300);
+    }
+  }
+  if(!grid.children.length)form.append(el('p','plain-help','You can continue using the bot’s default choices. Open More options to change them.'));
+  form.append(grid);
+  if(optionalGrid.children.length)form.append(optional);
+  let confirmed=null;
+  if(command.warning){
+    form.append(el('div','notice',command.warning));
+    const check=el('label','check');confirmed=el('input');confirmed.type='checkbox';
+    check.append(confirmed,el('span','','I understand and want to continue.'));form.append(check);
+  }
+  const submit=el('button','primary','Continue');submit.type='submit';
+  const status=el('div'),actions=el('div','dialog-actions');
+  actions.append(button('Close',()=>closeDialog()),submit);form.append(status,actions);
+  form.append(el('p','dialog-hint','Tip: press Ctrl/⌘ + Enter to continue.'));
+  const holder=el('div');dialog.append(holder);
+  const flow=createFlow(holder,{kind:'node',node:form},{backLabel:'Edit and run again'});
+  form.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();form.requestSubmit()}});
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    clearFieldErrors(form);status.replaceChildren();
+    const args={};let firstBad=null;
+    const bad=(name,text)=>{fieldError(wraps[name],text);if(!firstBad)firstBad=fields[name];if(optional.contains(wraps[name]))optional.open=true};
+    for(const p of command.parameters){
+      const raw=fields[p.name].value.trim?fields[p.name].value.trim():fields[p.name].value;
+      if(raw===''){if(p.required)bad(p.name,'Complete '+p.label+'.');continue}
+      if([4,10].includes(p.type)){
+        const n=Number(raw);
+        if(!Number.isFinite(n)){bad(p.name,'Enter a number.');continue}
+        if(p.type===4&&!Number.isInteger(n)){bad(p.name,'Enter a whole number.');continue}
+        if(p.min!==null&&p.min!==undefined&&n<p.min){bad(p.name,'Must be at least '+p.min+'.');continue}
+        if(p.max!==null&&p.max!==undefined&&n>p.max){bad(p.name,'Must be at most '+p.max+'.');continue}
+        args[p.name]=n;
+      }else args[p.name]=p.type===5?raw==='true':raw;
+    }
+    if(confirmed&&!confirmed.checked){status.append(el('div','error','Confirm the action before continuing.'));if(!firstBad)firstBad=confirmed}
+    if(firstBad){firstBad.focus();return}
+    await flow.act('api/run',{command:command.name,args,channel:contextChannel(),confirmed:!!confirmed?.checked,expected_friendly_id:expectedFriendly},submit);
+  };
+  form.querySelector('input:not([type=checkbox]),select,textarea')?.focus();
+}
+
+/* ==========================================================================
+   Navigation + page shell
+   ========================================================================== */
+let navGroupOpen=false;
+function navButton(label,page){const b=button(label,()=>navigate(page),'nav'+(current===page?' active':''));if(current===page)b.setAttribute('aria-current','page');return b}
+function renderNav(){
+  const nav=$('nav');nav.replaceChildren();
+  const pages=['My friendly','Player directory','Match archive','My bot inbox'];
+  if(state.actor.tier!=='Host')pages.push('Team management');
+  if(state.actor.admin)pages.push('Audit log');
+  for(const page of pages)nav.append(navButton(pageLabel(page),page));
+  const group=el('details','nav-group');
+  group.open=navGroupOpen||categories.includes(current)||current==='All tools';
+  group.addEventListener('toggle',()=>{navGroupOpen=group.open});
+  group.append(el('summary','','Advanced tools'));
+  group.append(navButton('Every function','All tools'));
+  for(const page of categories){if(!state.commands.some(c=>c.category===page&&c.allowed))continue;group.append(navButton(page,page))}
+  nav.append(group,navButton('How to use this website','How to use this panel'));
+}
+function hero(title,description,action){
+  const box=el('section','hero'),left=el('div');
+  left.append(el('div','eyebrow','NNSC / '+current.toUpperCase()),el('h1','',title),el('p','',description));
+  box.append(left);if(action)box.append(action);
+  $('content').append(box);
+}
+function render(){
+  const content=$('content');content.replaceChildren();
+  if(current==='My friendly')return overview();
+  if(current==='Player directory')return playersPage();
+  if(current==='Match archive')return archivePage();
+  if(current==='My bot inbox')return inboxPage();
+  if(current==='Audit log')return auditPage();
+  if(current==='How to use this panel')return guidePage();
+  if(current==='Team management')return teamPage();
+  hero(current==='All tools'?'Every function. Nothing removed.':current,'Choose what you want to do. Your usual permissions and match rules still apply.');
+  if(current==='Autofind')content.append(el('div','notice',state.finder_note));
+  if(current==='Game ratings & stats')content.append(el('div','notice info','Open the ratings studio to record a competitive game, rate players, add goals and assists, and choose MOTM.'));
+  if(current==='Lineups')content.append(el('div','notice info','For a quick swap: open match controls, then choose Quick Lineup Edit.'));
+  if(current==='Hosting & training')content.append(el('div','notice info','An admin invites the trainee. The training itself happens in their private bot messages.'));
+  if(current==='All tools')return advancedPage();
+  renderTools(state.commands.filter(c=>c.category===current&&c.allowed),content);
+}
+
+/* ---------- Tool cards ---------- */
+function renderTools(list,parent){
+  const grid=el('div','cards');
+  for(const c of list){
+    const card=el('article','card action'),top=el('div','row'),right=el('div','row-right');
+    right.append(el('span','tag',c.category));
+    if(c.allowed){
+      const isPinned=pinned().includes(c.name);
+      const pin=button(isPinned?'★':'☆',()=>{
+        const on=togglePin(c.name);
+        pin.textContent=on?'★':'☆';pin.classList.toggle('on',on);pin.setAttribute('aria-pressed',String(on));pin.title=on?'Unpin from Home':'Pin to Home';
+        const q=$('quickBox');if(q)renderQuick(q);
+      },'pin'+(isPinned?' on':''));
+      pin.setAttribute('aria-pressed',String(isPinned));pin.title=isPinned?'Unpin from Home':'Pin to Home';pin.setAttribute('aria-label','Pin '+c.title);
+      right.append(pin);
+    }
+    top.append(el('div','icon-box',c.title.charAt(0)),right);
+    card.append(top,el('h3','',c.title),el('p','',description(c)));
+    if(c.access!=='Host')card.append(el('small','muted',c.access+' access'));
+    const b=button(c.allowed?'Open tool':'Restricted to another role',()=>openTool(c.name));
+    b.disabled=!c.allowed;card.append(b);grid.append(card);
+  }
+  parent.append(grid);
+  if(!list.length)parent.append(el('div','empty','No tools match.'));
+}
+function renderQuick(box){
+  box.replaceChildren();
+  const pins=pinned(),recents=recent().filter(n=>!pins.includes(n)).slice(0,5);
+  if(!pins.length&&!recents.length){box.append(el('p','plain-help','Tip: tap the ☆ on any tool to pin it here for one-click access. Press / to search everything.'));return}
+  for(const [label,names] of [['Pinned tools',pins],['Recently used',recents]]){
+    if(!names.length)continue;
+    box.append(el('div','quick-label',label));
+    const row=el('div','quick');for(const n of names)row.append(button(tool(n).title,()=>openTool(n),'small'));box.append(row);
+  }
+}
+function advancedPage(){
+  const filter=el('div','advanced-filter'),target=el('div'),check=el('label','check restricted'),showRestricted=el('input'),bar=el('div','toolbar'),text=el('input');
+  showRestricted.type='checkbox';check.append(showRestricted,el('span','','Show functions for other roles'));
+  text.className='grow';text.placeholder='Filter these functions…';text.setAttribute('aria-label','Filter functions');bar.append(text);
+  let selected='All';
+  function draw(){
+    target.replaceChildren();
+    const q=text.value.trim().toLowerCase();
+    const list=state.commands.filter(c=>(selected==='All'||c.category===selected)&&(c.allowed||showRestricted.checked)&&(!q||[c.name,c.title,c.description,description(c),c.category].some(v=>String(v).toLowerCase().includes(q))));
+    target.append(el('p','plain-help',list.length+' functions · Choose a category or filter by name.'));
+    renderTools(list,target);
+    for(const b of filter.children)b.classList.toggle('active',b.textContent===selected);
+  }
+  for(const category of ['All',...categories.filter(cat=>state.commands.some(c=>c.category===cat))])filter.append(button(category,()=>{selected=category;draw()},'small'));
+  showRestricted.onchange=draw;text.oninput=debounce(draw,150);
+  $('content').append(bar,filter,check,target);draw();
+}
+
+/* ==========================================================================
+   Home (My friendly)
+   ========================================================================== */
+function matchCard(f){
+  const box=el('article','match'),row=el('div','row wrap');
+  row.append(el('strong','','Friendly #'+f.id),el('span','tag'+(f.status==='started'?' live':''),f.status));
+  box.append(row,el('div','details',new Date(f.start_ts*1000).toLocaleString()+' · Host: '+f.host+(f.own?' · Your match':'')));
+  if(f.notes)box.append(el('p','',f.notes));
+  const buttons=el('div','row wrap');
+  if(f.status==='completed'&&(f.own||state.actor.admin))buttons.append(button('Enter or edit results',()=>openTool('fm_result',{friendly_id:f.id}),'small'));
+  if(['open','locked','started'].includes(f.status)&&(f.own||state.actor.admin))buttons.append(button('Open controls',()=>openTool('manage'),'primary small'));
+  if(allowed('postmatch_status'))buttons.append(button('Delivery status',()=>openTool('postmatch_status',{friendly_id:f.id}),'small'));
+  if(f.discord_url)buttons.append(link('Original post',f.discord_url));
+  box.append(buttons);return box;
+}
+function updateMetrics(){
+  const box=$('homeMetrics');if(!box||!state)return;
+  const active=state.friendlies.filter(f=>['open','locked','started'].includes(f.status));
+  const items=[
+    ['Active friendlies',active.length,null],
+    ['Your active matches',active.filter(f=>f.own).length,null],
+    ['Registered players',state.players.length,()=>navigate('Player directory')],
+    ['Tools you can use',state.commands.filter(c=>c.allowed).length,()=>navigate('All tools')],
+  ];
+  box.replaceChildren();
+  for(const [label,value,go] of items){
+    const m=el('div','metric'+(go?' link':''));m.append(el('strong','',String(value)),el('span','',label));
+    if(go){m.tabIndex=0;m.setAttribute('role','link');m.onclick=go;m.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}}
+    box.append(m);
+  }
+}
+function overview(){
+  const active=state.friendlies.filter(f=>['open','locked','started'].includes(f.status));
+  const own=active.filter(f=>f.own);
+  const latest=state.friendlies.find(f=>f.status==='completed'&&f.own);
+  hero('My friendly','Start here. Prepare your team, run the match, then finish with MOTM and optional results.',allowed('host')?button('+ Create a friendly',()=>openTool('host'),'primary'):null);
+  const metrics=el('div','metrics');metrics.id='homeMetrics';$('content').append(metrics);updateMetrics();
+
+  const match=el('section','card');
+  match.append(el('div','eyebrow','YOUR MATCH'));
+  if(own.length){for(const f of own)match.append(matchCard(f))}
+  else{
+    match.append(el('h2','','You are not hosting an active friendly.'),el('p','','Create a new friendly when you are ready. If you are taking over another host’s match, open its controls below.'));
+    if(latest)match.append(el('div','plain-help','Your latest completed friendly: #'+latest.id),button('Finish its results',()=>openTool('fm_result',{friendly_id:latest.id}),'small'));
+  }
+  const quickActions=el('div','simple-actions');
+  quickActions.append(button('My private bot messages',()=>navigate('My bot inbox'),'small'),button('Find a past friendly',()=>navigate('Match archive'),'small'));
+  match.append(quickActions);
+  match.id='liveFriendly';liveSig='';delete match.dataset.built;
+  $('content').append(match);
+  refreshLive(true);
+
+  const quick=el('section','section');quick.id='quickBox';renderQuick(quick);$('content').append(quick);
+
+  const steps=el('section','section'),grid=el('div','cards tasks');
+  steps.append(el('h2','','What do you need to do?'));
+  const workflows=[
+    ['1 · PREPARE','Before kickoff','Set your players, lineup and server link.',[['manage','Change a player or position'],['generate_lineups','Rebuild the lineups'],['link','Add or change the server link'],['reschedule','Change kickoff time']]],
+    ['2 · PLAY','During the friendly','Check who arrived and keep the team up to date.',[['manage','Open all match controls'],['attendance','See attendance'],['noshow','Mark someone absent'],['show','Restore a player who arrived']]],
+    ['3 · FINISH','After the final whistle','Choose MOTM, complete the match and optionally publish results.',[['motm','Choose MOTM'],['complete','Complete the friendly'],['fm_result','Enter or edit the results'],['player_ovr','Give a player an OVR']]],
+  ];
+  for(const [number,title,descriptionText,actions] of workflows){
+    const card=el('article','card task-card');
+    card.append(el('div','step-number',number),el('h2','',title),el('p','',descriptionText));
+    for(const [name,label] of actions)if(allowed(name))card.append(button(label,()=>openTool(name),name==='complete'?'primary':''));
+    if(number.startsWith('3'))card.append(el('small','muted','Completing a friendly keeps the existing MOTM confirmation. Results remain optional.'));
+    grid.append(card);
+  }
+  steps.append(grid);$('content').append(steps);
+
+  if(state.actor.tier!=='Host'){
+    const team=el('section','section card');
+    team.append(el('h2','','Managing the team?'),el('p','','Scouting, player changes and onboarding are together in Team management.'),button('Open team management',()=>navigate('Team management'),'small'));
+    if(state.actor.admin)team.append(el('div','plain-help','Admin settings, training assignments and recovery tools are under Advanced tools.'));
+    $('content').append(team);
+  }
+  const others=active.filter(f=>!f.own);
+  if(others.length){
+    const details=el('details','section');
+    details.append(el('summary','','Other active friendlies ('+others.length+')'));
+    for(const f of others)details.append(matchCard(f));
+    $('content').append(details);
+  }
+}
+function teamPage(){
+  hero('Team management','Find a player, review the squad, or help someone join. Match-day controls stay under My friendly.');
+  const grid=el('div','cards');
+  const items=[['scout','Find players for the next game','Compare positions, OVR and match performance.'],['player_edit','Update a player’s profile','Correct their registered information and preferences.'],['admin_onboard','Help a player onboard','Send one person a private onboarding invitation.'],['suspension','Review a suspension','Check or clear a player’s suspension.'],['host_stats','Review host history','See hosting activity and player feedback.'],['postfriendlyfeedback','Ask players for host feedback','Send the optional survey using the existing eligibility rules.']];
+  for(const [name,title,descriptionText] of items)if(allowed(name)){
+    const card=el('article','card action');
+    card.append(el('h3','',title),el('p','',descriptionText),button('Open',()=>openTool(name)));grid.append(card);
+  }
+  $('content').append(button('Browse all players',()=>navigate('Player directory'),'primary'),grid);
+  if(state.actor.admin){
+    const admin=el('section','section card');
+    admin.append(el('h2','','Admin tasks'),el('p','','Record a competitive game or invite someone to training. The rest of your settings remain in Advanced tools.'));
+    for(const [name,label] of [['ratings','Open match ratings'],['training_assign','Invite someone to training']])if(allowed(name))admin.append(button(label,()=>openTool(name),'small'));
+    $('content').append(admin);
+  }
+}
+
+/* ==========================================================================
+   Live friendly (polled every 5s; only redraws when something changed)
+   ========================================================================== */
+let liveBusy=false,liveSig='';
+async function refreshLive(force=false){
+  const target=$('liveFriendly');
+  if(liveBusy||!token||!state||current!=='My friendly'||!target)return;
+  if(!force&&!$('overlay').hidden)return; /* don't churn the page behind an open dialog */
+  liveBusy=true;
+  try{
+    const data=await request('api/live');
+    if(current!=='My friendly'||!target.isConnected)return;
+    target.querySelector('.live-status')?.remove();
+    if(data.updating){target.prepend(el('div','notice info live-status','The bot is updating this friendly’s lineups…'));return}
+    const match=data.match;
+    const sig=JSON.stringify([match||null,match?data.checked<match.noshow_at:null]);
+    const stamp='LIVE FRIENDLY · CHECKED '+new Date(data.checked*1000).toLocaleTimeString();
+    if(target.dataset.built==='1'&&sig===liveSig){const eb=target.querySelector('.eyebrow');if(eb)eb.textContent=stamp;return}
+    liveSig=sig;target.dataset.built='1';
+    renderLive(target,data,stamp);
+  }catch(e){
+    if(target.isConnected){
+      target.querySelector('.live-status')?.remove();
+      target.prepend(el('div','error live-status','Live updates paused: '+e.message+' Showing the last loaded information.'));
+    }
+  }finally{liveBusy=false}
+}
+function renderLive(target,data,stamp){
+  const match=data.match;
+  target.replaceChildren(el('div','eyebrow',stamp));
+  if(!match){
+    target.append(el('h2','','No active friendly right now.'),el('p','','Completed matches and their results are under Past friendlies.'),button('Open past friendlies',()=>navigate('Match archive'),'small'));
+    return;
+  }
+  const row=el('div','row wrap');
+  row.append(el('h2','','Friendly #'+match.id),el('span','tag live',match.status));
+  target.append(row,el('p','',new Date(match.start_ts*1000).toLocaleString()+' · Host: '+match.host+' · '+match.players.length+'/'+match.max_players+' signed up'));
+  if(match.notes)target.append(el('p','',match.notes));
+  if(match.game_link)target.append(link('Open the Roblox server',match.game_link));
+  const teams=el('div','guide-grid');
+  for(const half of ['1','2']){
+    const card=el('section','match');card.append(el('h3','','Half '+half));
+    for(const position of match.positions){
+      const uid=match.lineups[half][position],player=match.players.find(p=>p.id===uid);
+      const line=el('div','row');line.append(el('strong','',position),el('span','',player?.name||(uid?'Player '+uid:'OPEN')));card.append(line);
+    }
+    teams.append(card);
+  }
+  target.append(teams,el('h3','section','Players · late & no-show'));
+  if(!match.players.length)target.append(el('p','','No players signed up yet.'));
+  else{
+    const wrap=el('div','table-wrap'),table=el('table'),head=el('tr');
+    for(const title of ['Player','Status','1st half','2nd half','Actions'])head.append(el('th','',title));
+    const header=el('thead');header.append(head);table.append(header);
+    const body=el('tbody');
+    for(const player of match.players){
+      const tr=el('tr'),name=el('td');
+      name.append(el('strong','',player.name),el('small','',player.prefs.join(' · ')));
+      tr.append(name,el('td','',{unmarked:'—',present:'—',late:'Late',noshow:'No-show'}[player.attendance]||player.attendance));
+      for(const half of ['1','2'])tr.append(el('td','',Object.entries(match.lineups[half]).find(([pos,uid])=>uid===player.id)?.[0]||'Bench'));
+      const actions=el('td');
+      if(match.can_manage){
+        for(const [command,label] of (player.attendance==='noshow'?[['show','Arrived late']]:player.attendance==='late'?[['clear_late','Clear late'],['noshow','No-show']]:[['late','Late'],['noshow','No-show']])){
+          if(!allowed(command))continue;
+          const b=button(label,()=>openTool(command,{player:player.id},match.id),'pill-button'+(command==='noshow'?' danger':''));
+          if(command==='noshow'&&data.checked<match.noshow_at){b.disabled=true;b.title='No-show unlocks five minutes after kickoff.'}
+          actions.append(b);
+        }
+      }else actions.append(el('small','muted','Host manages attendance'));
+      tr.append(actions);body.append(tr);
+    }
+    table.append(body);wrap.append(table);target.append(wrap);
+  }
+  const actions=el('div','simple-actions');
+  if(match.can_manage&&allowed('manage'))actions.append(button('Change lineup / match controls',()=>openTool('manage',{},match.id),'primary'));
+  actions.append(button('My private bot messages',()=>navigate('My bot inbox'),'small'));
+  target.append(actions);
+  if(match.can_manage)target.append(el('p','plain-help','Everyone counts automatically unless marked no-show. Mark late arrivals only when needed. No-show unlocks five minutes after kickoff. It issues the existing warning and removes the player from the lineups. If they arrive later, choose Arrived late.'));
+}
+
+/* ==========================================================================
+   Players
+   ========================================================================== */
+const playerView={q:'',pos:'',nat:'',sort:'roblox_username',dir:1,limit:50};
+/* re-draw a list without replaying the entrance animation (sorting / paging shouldn't flicker) */
+const quiet=fn=>(...a)=>{document.body.classList.add('no-anim');fn(...a);setTimeout(()=>document.body.classList.remove('no-anim'),500)};
+const SORTERS={roblox_username:p=>p.roblox_username.toLowerCase(),prefs:p=>p.prefs.join(' ').toLowerCase(),nationality:p=>String(p.nationality||'').toLowerCase(),skill:p=>Number(p.skill)||0};
+function playersPage(){
+  hero('Know your squad.','Search registered Roblox names, preferred positions and nationalities. Open profiles, stats, ratings or edits from each player.');
+  const bar=el('div','toolbar'),search=el('input'),position=el('select'),nation=el('select');
+  search.className='grow';search.placeholder='Search players or nationality…';search.setAttribute('aria-label','Search players');search.value=playerView.q;
+  position.setAttribute('aria-label','Filter by position');nation.setAttribute('aria-label','Filter by nationality');
+  position.append(new Option('All positions',''));
+  for(const p of [...new Set(state.players.flatMap(p=>p.prefs))].sort())position.append(new Option(p,p));
+  nation.append(new Option('All nationalities',''));
+  for(const n of [...new Set(state.players.map(p=>p.nationality).filter(Boolean))].sort())nation.append(new Option(n,n));
+  position.value=playerView.pos;nation.value=playerView.nat;
+  bar.append(search,position,nation);
+  const target=el('div');$('content').append(bar,target);
+  const draw=()=>{
+    playerView.q=search.value;playerView.pos=position.value;playerView.nat=nation.value;
+    const q=search.value.trim().toLowerCase();
+    const list=state.players.filter(p=>(!position.value||p.prefs.includes(position.value))&&(!nation.value||p.nationality===nation.value)&&(!q||[p.roblox_username,p.discord_name,p.nationality,...p.prefs].some(v=>String(v).toLowerCase().includes(q))));
+    const key=SORTERS[playerView.sort]||SORTERS.roblox_username;
+    list.sort((a,b)=>{const x=key(a),y=key(b);return (x<y?-1:x>y?1:a.roblox_username.localeCompare(b.roblox_username))*playerView.dir});
+    target.replaceChildren();
+    renderPlayerTable(list.slice(0,playerView.limit),target,draw);
+    const foot=el('div','list-foot');
+    foot.append(el('span','counts','Showing '+Math.min(list.length,playerView.limit)+' of '+list.length+' players'+(list.length!==state.players.length?' (filtered from '+state.players.length+')':'')));
+    const buttons=el('div','row wrap');
+    if(list.length>playerView.limit)buttons.append(button('Show '+Math.min(50,list.length-playerView.limit)+' more',quiet(()=>{playerView.limit+=50;draw()}),'small'));
+    if(state.actor.admin&&list.length)buttons.append(button('Export CSV',()=>{
+      const rows=[['Discord ID','Roblox name','Discord name','Positions','Nationality','Self-rating']].concat(list.map(p=>[p.id,p.roblox_username,p.discord_name,p.prefs.join(' / '),p.nationality,p.skill]));
+      downloadText('players.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv');
+    },'small'));
+    foot.append(buttons);target.append(foot);
+  };
+  search.oninput=debounce(()=>{playerView.limit=50;draw()},120);
+  position.onchange=nation.onchange=()=>{playerView.limit=50;draw()};
+  draw();
+}
+function renderPlayerTable(players,parent,resort){
+  const wrap=el('div','table-wrap'),table=el('table'),head=el('thead'),hr=el('tr');
+  for(const [title,key] of [['Player','roblox_username'],['Positions','prefs'],['Nationality','nationality'],['Self-rating /10','skill'],['Actions',null]]){
+    const th=el('th','',title);
+    if(key&&resort){
+      th.className='sortable';th.tabIndex=0;th.setAttribute('role','columnheader');
+      th.setAttribute('aria-sort',playerView.sort===key?(playerView.dir===1?'ascending':'descending'):'none');
+      const sort=()=>{if(playerView.sort===key)playerView.dir*=-1;else{playerView.sort=key;playerView.dir=1}resort()};
+      const quietSort=quiet(sort);th.onclick=quietSort;th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quietSort()}};
+    }
+    hr.append(th);
+  }
+  head.append(hr);table.append(head);
+  const body=el('tbody');
+  for(const p of players){
+    const tr=el('tr'),name=el('td');
+    name.append(el('strong','',p.roblox_username),el('small','',p.discord_name));
+    tr.append(name,el('td','',p.prefs.join(' · ')),el('td','',p.nationality),el('td','',String(p.skill)+'/10'));
+    const actions=el('td');
+    for(const [command,label] of [['profile','Profile'],['stats','Stats'],['history','History'],['player_edit','Edit'],['player_ovr','OVR']])
+      if(allowed(command))actions.append(button(label,()=>openTool(command,{player:p.roblox_username}),'pill-button'));
+    tr.append(actions);body.append(tr);
+  }
+  table.append(body);wrap.append(table);parent.append(wrap);
+  if(!players.length)parent.append(el('div','empty','No matching players.'));
+}
+
+/* ==========================================================================
+   Archive, inbox, audit
+   ========================================================================== */
+const archiveView={page:0,status:'',search:''};
+function archivePage(){
+  hero('Every friendly, within reach.','Find an old match by ID or notes. Open its original post, inspect delivery status, or record missing results.');
+  const bar=el('div','toolbar'),search=el('input'),status=el('select');
+  search.className='grow';search.placeholder='Match ID or note…';search.setAttribute('aria-label','Search match archive');search.value=archiveView.search;
+  status.setAttribute('aria-label','Filter by status');status.append(new Option('All match statuses',''));
+  for(const value of ['open','locked','started','completed','cancelled'])status.append(new Option(value,value));
+  status.value=archiveView.status;
+  bar.append(search,status);
+  const target=el('div'),pagination=el('div','list-foot');$('content').append(bar,target,pagination);
+  let seq=0;
+  async function draw(){
+    const mine=++seq;
+    archiveView.search=search.value;archiveView.status=status.value;
+    target.replaceChildren(el('div','busy','Loading the match archive…'));
+    try{
+      const data=await request('api/friendlies?'+new URLSearchParams({page:archiveView.page,status:status.value,search:search.value}));
+      if(mine!==seq)return; /* a newer search already replaced this one */
+      if(archiveView.page>0&&archiveView.page>=data.pages){archiveView.page=Math.max(0,data.pages-1);return draw()}
+      target.replaceChildren();
+      for(const match of data.matches)target.append(matchCard(match));
+      if(!data.matches.length)target.append(el('div','empty','No matches found.'));
+      pagination.replaceChildren();
+      const previous=button('Previous',()=>{archiveView.page--;draw()},'small'),next=button('Next',()=>{archiveView.page++;draw()},'small');
+      previous.disabled=archiveView.page===0;next.disabled=archiveView.page+1>=data.pages;
+      pagination.append(previous,el('span','counts','Page '+(archiveView.page+1)+' of '+data.pages+' · '+data.total+' matches'),next);
+    }catch(e){if(mine!==seq)return;target.replaceChildren();pagination.replaceChildren();errorBox(target,e,draw)}
+  }
+  status.onchange=()=>{archiveView.page=0;draw()};
+  search.oninput=debounce(()=>{archiveView.page=0;draw()},350);
+  draw();
+}
+async function inboxPage(){
+  hero('Your bot inbox.','Private results forms, hosting handovers, surveys and reminders. Interact here or open the original Discord conversation.');
+  const bar=el('div','toolbar'),target=el('div');
+  bar.append(button('↻ Refresh messages',()=>draw(),'small'));
+  $('content').append(bar,target);
+  let seq=0;
+  async function draw(){
+    if(running)return toast('Wait for the current action to finish.');
+    const mine=++seq;
+    target.replaceChildren(el('div','busy','Loading your private bot conversation…'));
+    try{
+      const result=await request('api/inbox');
+      if(mine!==seq)return;
+      target.replaceChildren();
+      for(const message of result.messages){const holder=el('div');target.append(holder);createFlow(holder,{kind:'result',result:{messages:[message]}})}
+      if(!result.messages.length)target.append(el('div','empty','No recent bot messages. New private workflows will appear here.'));
+    }catch(e){if(mine!==seq)return;target.replaceChildren();errorBox(target,e,draw)}
+  }
+  draw();
+}
+async function auditPage(){
+  hero('Every action has a trail.','Review the latest 100 recorded changes and their actors. Full records are also queued to your academy audit channel.');
+  const bar=el('div','toolbar'),search=el('input'),actionSelect=el('select'),target=el('div');
+  search.className='grow';search.placeholder='Filter by action, person or detail…';search.setAttribute('aria-label','Filter audit log');
+  actionSelect.setAttribute('aria-label','Filter by action');
+  bar.append(search,actionSelect);$('content').append(bar,target);
+  target.append(el('div','busy','Loading the audit log…'));
+  const actorName=id=>state.players.find(p=>p.id===id)?.roblox_username||id;
+  const parse=payload=>{try{return JSON.stringify(JSON.parse(payload),null,2)}catch{return String(payload??'')}};
+  let events=[];
+  const draw=()=>{
+    const q=search.value.trim().toLowerCase();
+    const list=events.filter(e=>(!actionSelect.value||e.action===actionSelect.value)&&(!q||(e.action+' '+actorName(e.actor)+' '+e.payload).toLowerCase().includes(q)));
+    target.replaceChildren(el('p','plain-help',list.length+' of '+events.length+' recorded changes'));
+    for(const event of list){
+      const box=el('details','response audit-item'),summary=el('summary','',event.action+' · '+new Date(event.created*1000).toLocaleString()+' · '+actorName(event.actor));
+      box.append(summary,el('pre','response-content',parse(event.payload)));target.append(box);
+    }
+    if(!list.length)target.append(el('div','empty','No recorded changes match.'));
+  };
+  try{
+    const result=await request('api/audit');
+    events=result.events||[];
+    actionSelect.append(new Option('All actions',''));
+    for(const a of [...new Set(events.map(e=>e.action))].sort())actionSelect.append(new Option(a,a));
+    bar.append(button('Export JSON',()=>downloadText('audit-log.json',JSON.stringify(events,null,2),'application/json'),'small'));
+    search.oninput=debounce(draw,150);actionSelect.onchange=draw;draw();
+  }catch(e){target.replaceChildren();errorBox(target,e,()=>{$('content').replaceChildren();auditPage()})}
+}
+
+/* ==========================================================================
+   Help
+   ========================================================================== */
+function guidePage(){
+  hero('Start with My friendly.','Start with the job you want to do. The panel uses the bot’s existing rules and keeps every available command discoverable.');
+  const grid=el('div','guide-grid');
+  const guides=[
+    ['Find anything fast',['Press / (or Ctrl/⌘ + K) anywhere to search every tool, page and player at once.','Use the arrow keys and Enter. Type a player’s name to jump straight to their profile.','Press ? at any time to come back to this page.']],
+    ['Pin your favourite tools',['On any tool card, tap the ☆ to pin it.','Pinned and recently used tools appear on My friendly for one-click access.','Pins are saved in this browser only.']],
+    ['Host a friendly',['Open My friendly → Create a friendly. Set minutes until kickoff, formation, region, notes and an optional server link.','Open match controls for player swaps, attendance, link changes, host transfers and match controls.','Finish friendly. Answer the MOTM prompt first, then optionally enter results from the response or your bot inbox.']],
+    ['Working through the bot’s steps',['When the bot asks you to continue, each step replaces the one before it, so you only ever see the current screen.','Use ← Back to return to a previous step. After a result you can use “Edit and run again” to change the form.','If an action takes a long time you can press Stop waiting. The bot may still finish it, so check Delivery status or Discord before repeating.']],
+    ['Change the lineup quickly',['Open match controls → Quick Lineup Edit.','Choose both halves, the first half or the second half.','Choose a signed player, then their new position. Existing swap and lineup checks are reused.']],
+    ['Record a completed result',['Open Past friendlies, find the match, then choose Enter or edit results. Pick a historical match ID if needed.','Enter opponent, score, optional goal/assist shorthand, honorable mentions and notes.','Review the preview, choose any missing MOTM, then publish. Results and award deliveries remain queued.']],
+    ['Give a player an OVR',['Open Players, find the player, then select OVR.','Use a 0–99 assessment. The host must have hosted the qualifying friendly.','Each host has one editable rating per player. Host ratings are averaged; self-ratings remain on the 0–10 scale.']],
+    ['Invite and train staff',['An admin opens Team management → Invite someone to training.','Select the member and Host or Staff track. The bot invites them privately.','Questions, practical tasks, repeated wrong answers and completion requirements remain enforced.']],
+    ['Use the ratings studio',['An admin opens Team management → Open match ratings.','Your admin-only studio tracks ratings, goals, assists, MOTM and saved matches.','G/A is calculated. Historical game counts are not invented.']],
+    ['Control who can act',['Every request verifies current server membership, role and training access.','Hidden buttons are not the security boundary: the backend also rejects unauthorized actions.','Changing a role takes effect on subsequent requests. A browser remembers you for up to 30 days, including after a bot restart. Sign out to remove access from this browser.']],
+    ['Connections and recovery',['The finder remains disabled after the account deletion. These controls do not start it.','Clips setup and connection tools retain their existing uploader workflows.','Check delivery status before retrying any uncertain message. Check the audit log when reviewing changes.']],
+  ];
+  for(const [title,steps] of guides){
+    const card=el('article','card'),ol=el('ol');card.append(el('h3','',title));
+    for(const step of steps)ol.append(el('li','',step));
+    card.append(ol);grid.append(card);
+  }
+  const keys=el('article','card'),list=el('ol');
+  keys.append(el('h3','','Keyboard shortcuts'));
+  for(const [k,v] of [['/ or Ctrl/⌘ K','Search everything'],['Esc','Close a window'],['Ctrl/⌘ Enter','Continue in a form'],['?','Open this help']])list.append(el('li','',k+' — '+v));
+  keys.append(list);grid.append(keys);
+  $('content').append(grid,el('div','notice info','The complete tool list is generated from the running bot, including subcommands. Newly registered tools automatically appear under Other tools until categorized. Discord messages, player invitations, private forms and notifications still reach their original recipients.'));
+}
+
+/* ==========================================================================
+   Quick search palette (/ or Ctrl+K)
+   ========================================================================== */
+function paletteItems(){
+  const items=[];
+  const pages=['My friendly','Player directory','Match archive','My bot inbox'];
+  if(state.actor.tier!=='Host')pages.push('Team management');
+  if(state.actor.admin)pages.push('Audit log');
+  pages.push('All tools','How to use this panel');
+  for(const page of pages)items.push({group:'Pages',label:pageLabel(page),hint:'Go to page',keys:page+' home',run:()=>navigate(page)});
+  for(const c of state.commands.filter(c=>c.allowed))items.push({group:'Tools',tool:c.name,label:c.title,hint:c.category,keys:c.name+' '+description(c),run:()=>openTool(c.name)});
+  for(const p of state.players)items.push({group:'Players',label:p.roblox_username,hint:p.discord_name+' · '+p.prefs.join('/'),keys:String(p.nationality||'')+' '+p.id,run:()=>{if(allowed('profile'))openTool('profile',{player:p.roblox_username});else{playerView.q=p.roblox_username;navigate('Player directory')}}});
+  return items;
+}
+function openPalette(initial=''){
+  if(!state||!$('overlay').hidden)return;
+  const dialog=el('section','dialog palette');
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Quick search');
+  const input=el('input','palette-input'),list=el('div','palette-list');
+  input.placeholder='Type a tool, player or page…';input.setAttribute('aria-label','Search tools, players and pages');input.autocomplete='off';input.value=initial;
+  input.setAttribute('role','combobox');input.setAttribute('aria-expanded','true');input.setAttribute('aria-controls','palette-list');
+  list.id='palette-list';list.setAttribute('role','listbox');
+  const foot=el('div','palette-foot');
+  for(const [k,t] of [['↑ ↓','move'],['Enter','open'],['Esc','close']]){const s=el('span');s.append(el('span','kbd',k),document.createTextNode(' '+t));foot.append(s)}
+  dialog.append(input,list,foot);
+  if(!mountOverlay(dialog))return;
+  const items=paletteItems();
+  let shown=[],selected=0;
+  const score=(item,tokens)=>{
+    const label=item.label.toLowerCase(),hay=(item.label+' '+item.hint+' '+item.keys).toLowerCase();
+    let total=0;
+    for(const t of tokens){if(!hay.includes(t))return -1;total+=label.startsWith(t)?0:label.includes(t)?1:2}
+    return total;
+  };
+  function choose(i){const item=shown[i];if(!item)return;closeDialog(true);setTimeout(item.run,0)}
+  function draw(){
+    const tokens=input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let results;
+    if(!tokens.length){
+      const byName=n=>items.find(i=>i.tool===n);
+      const pins=pinned().map(byName).filter(Boolean).map(i=>({...i,group:'Pinned'}));
+      const recents=recent().filter(n=>!pinned().includes(n)).slice(0,4).map(byName).filter(Boolean).map(i=>({...i,group:'Recent'}));
+      results=[...pins,...recents,...items.filter(i=>i.group==='Pages')];
+    }else{
+      const order={Pages:0,Tools:1,Players:2};
+      results=items.map(i=>({i,s:score(i,tokens)})).filter(x=>x.s>=0).sort((a,b)=>a.s-b.s||order[a.i.group]-order[b.i.group]||a.i.label.localeCompare(b.i.label)).slice(0,40).map(x=>x.i);
+    }
+    shown=results;selected=Math.min(selected,Math.max(0,shown.length-1));
+    list.replaceChildren();
+    if(!shown.length){list.append(el('div','empty','Nothing matches “'+input.value.trim()+'”.'));return}
+    let group='';
+    shown.forEach((item,i)=>{
+      if(item.group!==group){group=item.group;list.append(el('div','palette-group',group))}
+      const row=el('button','palette-item');row.type='button';row.id='pal-'+i;row.setAttribute('role','option');row.setAttribute('aria-selected',String(i===selected));
+      row.append(el('span','',item.label),el('small','',item.hint));
+      row.onclick=()=>choose(i);row.onmousemove=()=>{if(selected!==i){selected=i;mark()}};
+      list.append(row);
+    });
+    mark();
+  }
+  function mark(){
+    list.querySelectorAll('.palette-item').forEach((r,i)=>r.setAttribute('aria-selected',String(i===selected)));
+    input.setAttribute('aria-activedescendant','pal-'+selected);
+    list.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});
+  }
+  input.oninput=()=>{selected=0;draw()};
+  input.onkeydown=e=>{
+    if(e.key==='ArrowDown'){e.preventDefault();selected=(selected+1)%Math.max(1,shown.length);mark()}
+    else if(e.key==='ArrowUp'){e.preventDefault();selected=(selected-1+Math.max(1,shown.length))%Math.max(1,shown.length);mark()}
+    else if(e.key==='Enter'){e.preventDefault();choose(selected)}
+  };
+  draw();input.focus();input.select();
+}
+
+/* ==========================================================================
+   Global wiring
+   ========================================================================== */
+$('logout').onclick=()=>signOut();
+$('refresh').onclick=async()=>{try{await load();toast('Workspace refreshed')}catch(e){toast(e.message)}};
+$('oauth').onclick=()=>location.href=apiBase+'/staff/oauth/start';
+$('apiSave').onclick=()=>{try{apiBase=apiUrl($('apiInput').value.trim());store.set('nnsc_staff_api',apiBase);token='';forget();toast('Connection saved. Continue with Discord again.')}catch(e){toast(e.message)}};
+$('mobileMenu').onclick=e=>{e.stopPropagation();$('sidebar').classList.toggle('open')};
+document.addEventListener('click',e=>{if($('sidebar').classList.contains('open')&&!e.target.closest('#sidebar'))$('sidebar').classList.remove('open')});
+$('globalSearch').addEventListener('focus',()=>{$('globalSearch').blur();openPalette()});
+$('globalSearch').addEventListener('click',()=>{$('globalSearch').blur();openPalette()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('overlay').hidden){if(!running)closeDialog();return}
+  if(!state||!token)return;
+  const typing=e.target instanceof Element&&(/^(input|textarea|select)$/i.test(e.target.tagName)||e.target.isContentEditable);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();return}
+  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='/'){e.preventDefault();openPalette()}
+  else if(e.key==='?'){e.preventDefault();navigate('How to use this panel')}
+});
+addEventListener('storage',e=>{if(e.key==='nnsc_staff_session'){if(!e.newValue)signOut(false);else if(e.newValue!==token)location.reload()}});
 signIn();
-setInterval(()=>{if(document.visibilityState==='visible')refreshLive()},5000);
 </script>
 <script>
 /* ==========================================================================
